@@ -674,6 +674,12 @@ const aoStatus = (refazer) => (status) => { if(status === 'CHANNEL_ERROR' || sta
 function assinarTempoRealGlobal(){
   if(subscricaoGlobal) supa.removeChannel(subscricaoGlobal);
   subscricaoGlobal = supa.channel('chat-global-'+meuUserId)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'chat_reacoes' }, (payload) => {
+      const r = payload.new && payload.new.mensagem_id ? payload.new : payload.old; if(!r || !r.mensagem_id || r.usuario_id === meuUserId) return;   // as minhas já estão na tela
+      const chave = r.mensagem_id+'_'+r.tipo_mensagem; if(pendenteReacao[chave]) return;
+      aplicarReacaoLocal(r.mensagem_id, r.tipo_mensagem, r.usuario_id, payload.eventType === 'DELETE' ? null : payload.new.reacao);
+      atualizarReacoesNaTela(r.mensagem_id, r.tipo_mensagem);
+    })
     .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'mensagens_chat' }, (payload) => {
       const m = payload.new;
       if(m.autor_id === meuUserId) return;
@@ -1353,9 +1359,9 @@ function renderMensagem(m, tipo, agrupada){
         <div class="msg-reacoes ${(checkCount||xCount)?'tem-reacao':''}">
           <button class="reply-btn" onclick="responderMensagem('${m.id}','${tipo}')" title="Responder">↩</button>
           ${botaoEditar}
-          <button class="reacao-btn ${minhaReacao==='check'?'on':''}" onclick="reagir('${m.id}','${tipo}','check')">✅ ${checkCount||''}</button>
-          <button class="reacao-btn ${minhaReacao==='x'?'on':''}" onclick="reagir('${m.id}','${tipo}','x')">❌ ${xCount||''}</button>
-          ${(minha && (checkCount||xCount)) ? `<button class="reply-btn" onclick="abrirDetalheReacoes('${m.id}','${tipo}')" title="Ver quem reagiu">ⓘ</button>` : ''}
+          <button class="reacao-btn ${minhaReacao==='check'?'on':''}" data-r="check" onclick="reagir('${m.id}','${tipo}','check')">✅ ${checkCount||''}</button>
+          <button class="reacao-btn ${minhaReacao==='x'?'on':''}" data-r="x" onclick="reagir('${m.id}','${tipo}','x')">❌ ${xCount||''}</button>
+          <button class="reply-btn" data-info="1" style="${(minha && (checkCount||xCount)) ? '' : 'display:none'}" onclick="abrirDetalheReacoes('${m.id}','${tipo}')" title="Ver quem reagiu">ⓘ</button>
           ${agrupada ? botaoExcluir : ''}
         </div>
       </div>
@@ -1374,42 +1380,77 @@ async function carregarReacoesPara(mensagemIds, tipo){
   // Busca em lotes: com muitas mensagens a lista de ids estourava o tamanho do endereço (erro 400) e as reações não apareciam depois de clicar.
   const LOTE = 60, lotes = [];
   for(let i = 0; i < mensagemIds.length; i += LOTE) lotes.push(mensagemIds.slice(i, i + LOTE));
-  const respostas = await Promise.all(lotes.map(l => supa.from('chat_reacoes').select('*').eq('tipo_mensagem', tipo).in('mensagem_id', l)));
+  const buscaLote = async (l) => { let r = await supa.from('chat_reacoes').select('*').eq('tipo_mensagem', tipo).in('mensagem_id', l); if(r.error){ await new Promise(ok => setTimeout(ok, 800)); r = await supa.from('chat_reacoes').select('*').eq('tipo_mensagem', tipo).in('mensagem_id', l); } return r; };   // uma nova tentativa: conexão ruim derrubava o lote e as curtidas ficavam sem aparecer
+  const respostas = await Promise.all(lotes.map(buscaLote));
   // SUBSTITUI (não acrescenta) as reações dessas mensagens: carregar duas vezes seguidas não pode contar a mesma reação em dobro
   const novas = {};
   respostas.forEach((resp, idx) => {
-    if(resp.error){ console.error('reações', resp.error); lotes[idx] = null; return; } // lote com erro: mantém o que já estava na tela
+    if(resp.error){ console.error('reações', resp.error); lotes[idx] = null; reacoesComFalha = true; return; } // lote com erro: mantém o que já estava na tela; a conferência periódica tenta de novo
     (resp.data||[]).forEach(r => { (novas[r.mensagem_id+'_'+tipo] ||= []).push(r); });
   });
   lotes.forEach(l => { if(l) l.forEach(id => { reacoesCache[id+'_'+tipo] = novas[id+'_'+tipo] || []; }); });
 }
 
-let reagindo = false; // trava: dois cliques rápidos não disparam duas reações ao mesmo tempo
-async function reagir(mensagemId, tipo, reacao){
-  if(reagindo) return;
-  reagindo = true;
-  try{ await reagirInterno(mensagemId, tipo, reacao); } finally { reagindo = false; }
+// ---- Reações: o clique muda na hora na tela; o servidor é atualizado em segundo plano, uma reação de cada vez por mensagem.
+// (Antes, cada clique recarregava a conversa inteira e a tela "ia e voltava" enquanto chegavam respostas fora de ordem.)
+let reacoesComFalha = false;
+const filaReacao = {};      // chave -> promessa da última gravação pendente
+const pendenteReacao = {};  // chave -> quantas gravações ainda não terminaram
+function atualizarReacoesNaTela(mensagemId, tipo){
+  const row = document.getElementById('msg_'+mensagemId); if(!row) return;
+  const lista = reacoesCache[mensagemId+'_'+tipo] || [];
+  const n = r => lista.filter(x => x.reacao === r).length;
+  const minha = (lista.find(x => x.usuario_id === meuUserId) || {}).reacao;
+  ['check','x'].forEach(r => { const b = row.querySelector(`.reacao-btn[data-r="${r}"]`); if(!b) return; b.classList.toggle('on', minha === r); b.textContent = (r === 'check' ? '✅ ' : '❌ ') + (n(r) || ''); });
+  const cont = row.querySelector('.msg-reacoes'); if(cont) cont.classList.toggle('tem-reacao', !!(n('check') || n('x')));
+  const info = row.querySelector('[data-info]'); if(info) info.style.display = (row.classList.contains('mine') && (n('check') || n('x'))) ? '' : 'none';
 }
-async function reagirInterno(mensagemId, tipo, reacao){
+function aplicarReacaoLocal(mensagemId, tipo, usuarioId, reacao){   // reacao null = remover
   const chave = mensagemId+'_'+tipo;
-  const atual = (reacoesCache[chave]||[]).find(r=>r.usuario_id===meuUserId);
-
-  if(atual && atual.reacao === reacao){
-    await supa.from('chat_reacoes').delete().match({ mensagem_id: mensagemId, tipo_mensagem: tipo, usuario_id: meuUserId });
-  } else {
-    await supa.from('chat_reacoes').upsert({ mensagem_id: mensagemId, tipo_mensagem: tipo, usuario_id: meuUserId, reacao });
-  }
-
-  // recarrega mantendo a posição da conversa (reagir a uma mensagem antiga não leva a tela para o fim)
-  const area = document.getElementById('mensagensArea');
-  const topo = area ? area.scrollTop : 0;
-  manterRolagemAoCarregar = true;
-  try{
-    if(modoAtual === 'canal') await carregarMensagensCanal();
-    else await carregarMensagensDm();
-  } finally { manterRolagemAoCarregar = false; }
-  if(area) area.scrollTop = topo;
+  const lista = (reacoesCache[chave] || []).filter(r => r.usuario_id !== usuarioId);
+  if(reacao) lista.push({ mensagem_id: mensagemId, tipo_mensagem: tipo, usuario_id: usuarioId, reacao, criado_em: new Date().toISOString() });
+  reacoesCache[chave] = lista;
 }
+function reagir(mensagemId, tipo, reacao){
+  const chave = mensagemId+'_'+tipo;
+  const atual = (reacoesCache[chave] || []).find(r => r.usuario_id === meuUserId);
+  const novo = (atual && atual.reacao === reacao) ? null : reacao;     // clicar na mesma reação tira
+  const antes = atual ? atual.reacao : null;
+  aplicarReacaoLocal(mensagemId, tipo, meuUserId, novo);
+  atualizarReacoesNaTela(mensagemId, tipo);
+  pendenteReacao[chave] = (pendenteReacao[chave] || 0) + 1;
+  const gravar = async () => {
+    try{
+      const q = novo
+        ? supa.from('chat_reacoes').upsert({ mensagem_id: mensagemId, tipo_mensagem: tipo, usuario_id: meuUserId, reacao: novo })
+        : supa.from('chat_reacoes').delete().match({ mensagem_id: mensagemId, tipo_mensagem: tipo, usuario_id: meuUserId });
+      const { error } = await q;
+      if(error) throw error;
+    }catch(e){
+      console.error('reagir', e);
+      // só desfaz se não houve clique mais novo nesta mensagem
+      if(pendenteReacao[chave] === 1){ aplicarReacaoLocal(mensagemId, tipo, meuUserId, antes); atualizarReacoesNaTela(mensagemId, tipo); mostrarAvisoChat('Não foi possível salvar sua reação. Confira a conexão e tente de novo.'); }
+    }finally{ pendenteReacao[chave]--; }
+  };
+  filaReacao[chave] = (filaReacao[chave] || Promise.resolve()).then(gravar);
+}
+function mostrarAvisoChat(txt){
+  let el = document.getElementById('avisoChatTmp');
+  if(!el){ el = document.createElement('div'); el.id = 'avisoChatTmp'; el.style.cssText = 'position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#2A2224;color:#fff;padding:10px 18px;border-radius:24px;font:600 13px Maven Pro,sans-serif;z-index:9999;display:none;max-width:90%;text-align:center'; document.body.appendChild(el); }
+  el.textContent = txt; el.style.display = 'block'; clearTimeout(mostrarAvisoChat.t); mostrarAvisoChat.t = setTimeout(() => el.style.display = 'none', 4000);
+}
+// Conferência a cada 20 s: traz as reações que o tempo real perdeu (e as que falharam ao carregar), sem mexer em mensagens com gravação em andamento
+async function conferirReacoes(){
+  if(document.hidden || !alvoAtivoId) return;
+  const tipo = modoAtual === 'canal' ? 'canal' : 'dm';
+  const ids = [...document.querySelectorAll('.msg-row[id^="msg_"]')].map(e => e.id.slice(4)).filter(id => !pendenteReacao[id+'_'+tipo]);
+  if(!ids.length) return;
+  const antes = {}; ids.forEach(id => { antes[id] = JSON.stringify((reacoesCache[id+'_'+tipo] || []).map(r => r.usuario_id+r.reacao).sort()); });
+  reacoesComFalha = false;
+  await carregarReacoesPara(ids, tipo);
+  ids.forEach(id => { if(pendenteReacao[id+'_'+tipo]) return; const dep = JSON.stringify((reacoesCache[id+'_'+tipo] || []).map(r => r.usuario_id+r.reacao).sort()); if(dep !== antes[id]) atualizarReacoesNaTela(id, tipo); });
+}
+setInterval(conferirReacoes, 20000);
 window.reagir = reagir;
 
 function abrirDetalheReacoes(mensagemId, tipo){
