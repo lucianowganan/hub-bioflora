@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Blog — Hub Bioflora</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Maven+Pro:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="auth-guard.js"></script>
+<style>
+  :root{
+    --burgundy:#8B1A3A; --burgundy-tint:#F7E9EE; --ink:#2A2224; --paper:#F4EFEC; --line:#E7DFE0; --gray:#6E6266;
+    --good:#3F7A57; --good-tint:#E8F3EC; --bad:#B4472F; --bad-tint:#FBEBE6; --warn:#A87500;
+    --headfont:'Space Grotesk','Maven Pro',sans-serif;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:'Maven Pro',sans-serif;-webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1180px;margin:0 auto;padding:32px 28px 90px;}
+  header.top{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:20px;}
+  header.top h1{font-family:var(--headfont);font-weight:600;font-size:24px;margin:0;}
+  header.top a{color:var(--burgundy);font-size:13px;font-weight:600;text-decoration:none;}
+  .tabs{display:flex;gap:6px;margin-bottom:18px;overflow-x:auto;}
+  .tab{border:1px solid var(--line);background:#fff;border-radius:999px;padding:9px 18px;font:600 13px 'Maven Pro';cursor:pointer;color:var(--ink);white-space:nowrap;}
+  .tab.on{background:var(--burgundy);border-color:var(--burgundy);color:#fff;}
+  .card{background:#fff;border-radius:22px;box-shadow:0 2px 10px rgba(94,16,39,.06);padding:22px;margin-bottom:16px;}
+  .card h2{font-family:var(--headfont);font-size:17px;font-weight:600;margin:0 0 14px;}
+  .btn{font:600 13px 'Maven Pro';padding:10px 18px;border-radius:10px;border:none;cursor:pointer;background:var(--burgundy);color:#fff;text-decoration:none;display:inline-flex;align-items:center;gap:6px;}
+  .btn.sec{background:#fff;color:var(--ink);border:1px solid var(--line);}
+  .btn.peq{padding:6px 12px;font-size:12px;}
+  .btn:disabled{opacity:.5;cursor:default;}
+  .lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;}
+  .item{border:1px solid var(--line);border-radius:16px;padding:14px 16px;cursor:pointer;background:#fff;transition:border-color .15s;}
+  .item:hover{border-color:var(--burgundy);}
+  .item b{display:block;font-size:14px;margin-bottom:4px;}
+  .item small{color:var(--gray);font-size:12px;}
+  .field{display:flex;flex-direction:column;gap:4px;margin-bottom:12px;}
+  .field label{font-size:11px;color:var(--gray);font-weight:700;text-transform:uppercase;letter-spacing:.04em;}
+  .field input,.field textarea,.field select{font:14px 'Maven Pro';padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);}
+  .field textarea{min-height:70px;resize:vertical;}
+  .field .cont{font-size:11px;color:var(--gray);text-align:right;}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  .ed-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;}
+  .ed-top .acoes{display:flex;gap:8px;flex-wrap:wrap;}
+  .toolbar{position:sticky;top:0;z-index:3;display:flex;gap:4px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:12px 12px 0 0;padding:6px;}
+  .toolbar button{border:1px solid transparent;background:none;border-radius:8px;padding:6px 10px;font:600 12px 'Maven Pro';cursor:pointer;color:var(--ink);}
+  .toolbar button:hover{background:var(--burgundy-tint);}
+  .toolbar .sep{width:1px;background:var(--line);margin:4px 2px;}
+  .corpo{border:1px solid var(--line);border-top:none;border-radius:0 0 12px 12px;padding:18px 22px;min-height:400px;outline:none;font-size:16px;line-height:1.7;background:#fff;}
+  .corpo h2{font-family:var(--headfont);font-size:24px;margin:26px 0 8px;}
+  .corpo h3{font-family:var(--headfont);font-size:18px;margin:18px 0 6px;}
+  .corpo table{border-collapse:collapse;width:100%;font-size:14px;margin:12px 0;}
+  .corpo td,.corpo th{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top;}
+  .corpo .tldr,.corpo .pcard,.corpo .isca,.corpo details,.corpo .warn-list,.corpo .steps{background:#faf6f4;border:1px dashed #cdbfc3;border-radius:12px;padding:10px 14px;margin:12px 0;}
+  .corpo .isca{background:#eef6f8;}
+  .corpo .isca::before{content:"Bloco do guia grátis";display:block;font:700 10px 'Maven Pro';text-transform:uppercase;color:var(--gray);margin-bottom:4px;}
+  .corpo .pcard::before{content:"Card do produto";display:block;font:700 10px 'Maven Pro';text-transform:uppercase;color:var(--gray);margin-bottom:4px;}
+  .corpo img{max-width:160px;height:auto;border-radius:8px;}
+  .corpo form{pointer-events:none;opacity:.6;}
+  .capa-box{display:flex;gap:12px;align-items:center;}
+  .capa-box img{width:120px;height:90px;object-fit:cover;border-radius:10px;background:var(--line);}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px;}
+  .kpi{background:#fff;border-radius:18px;padding:14px 16px;box-shadow:0 2px 10px rgba(94,16,39,.06);}
+  .kpi .l{font-size:11px;color:var(--gray);font-weight:700;text-transform:uppercase;}
+  .kpi .v{font:600 26px var(--headfont);margin-top:4px;}
+  .kpi.dest{background:var(--burgundy);color:#fff;}.kpi.dest .l{color:rgba(255,255,255,.75);}
+  table.t{width:100%;border-collapse:collapse;font-size:13px;}
+  table.t th{text-align:left;font-size:11px;color:var(--gray);text-transform:uppercase;padding:8px;border-bottom:1px solid var(--line);}
+  table.t td{padding:9px 8px;border-bottom:1px solid var(--line);}
+  .pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:11.5px;font-weight:600;}
+  .pill.ativo{background:var(--good-tint);color:var(--good);}.pill.descadastrado{background:var(--bad-tint);color:var(--bad);}
+  .msg{font-size:13px;margin-top:8px;min-height:18px;}
+  .msg.ok{color:var(--good);}.msg.erro{color:var(--bad);}
+  .aviso{background:#FFF6E0;border-radius:14px;padding:12px 16px;font-size:13px;color:#6b4d00;margin-bottom:14px;}
+  .oculto{display:none !important;}
+  .linha-filtro{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;}
+  .linha-filtro input,.linha-filtro select{font:14px 'Maven Pro';padding:8px 12px;border:1px solid var(--line);border-radius:10px;}
+  @media (max-width:720px){
+    .wrap{padding:18px 14px 100px;}
+    .grid2,.kpis{grid-template-columns:1fr 1fr;}
+    .btn{min-height:42px;}
+    .field input,.field textarea,.field select,.linha-filtro input,.linha-filtro select{font-size:16px !important;}
+    table.t{display:block;overflow-x:auto;}
+    .corpo{padding:14px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>Blog</h1>
+    <a href="https://blog.farmaciabioflora.com.br" target="_blank" rel="noopener">Abrir o blog</a>
+  </header>
+  <div class="tabs">
+    <button class="tab on" data-aba="artigos">Artigos</button>
+    <button class="tab" data-aba="newsletter">Newsletter</button>
+    <button class="tab" data-aba="guias">Guias grátis</button>
+  </div>
+  <div id="avisoToken" class="aviso oculto">A publicação no blog ainda não está liberada: falta configurar o acesso ao GitHub (GITHUB_TOKEN) no Supabase.</div>
+
+  <!-- ARTIGOS -->
+  <section id="aba-artigos">
+    <div class="card" id="listaArtigosCard"><h2>Artigos publicados</h2><div class="lista" id="listaArtigos">Carregando…</div></div>
+    <div id="editor" class="oculto">
+      <div class="ed-top">
+        <button class="btn sec" id="btnVoltar">Voltar</button>
+        <div class="acoes"><button class="btn sec" id="btnPrevia">Pré-visualizar</button><button class="btn" id="btnPublicar">Publicar alterações</button></div>
+      </div>
+      <div class="msg" id="msgEditor"></div>
+      <div class="card">
+        <h2>No Google</h2>
+        <div class="field"><label>Título da página</label><input id="fTitle" maxlength="70"><div class="cont" id="cTitle"></div></div>
+        <div class="field"><label>Descrição</label><textarea id="fDesc" maxlength="170"></textarea><div class="cont" id="cDesc"></div></div>
+      </div>
+      <div class="card">
+        <h2>Capa</h2>
+        <div class="field"><label>Título do artigo</label><input id="fH1"></div>
+        <div class="grid2">
+          <div class="field"><label>Destaque da capa</label><input id="fDest"></div>
+          <div class="field"><label>Texto do destaque</label><input id="fDestTxt"></div>
+        </div>
+        <div class="capa-box"><img id="capaImg" alt=""><div><input type="file" id="fCapa" accept="image/jpeg,image/png,image/webp" class="oculto"><button class="btn sec" id="btnCapa">Trocar foto da capa</button><div class="msg" id="msgCapa"></div></div></div>
+      </div>
+      <div class="card">
+        <h2>Texto</h2>
+        <div class="toolbar" id="toolbar">
+          <button data-cmd="h2">Título</button><button data-cmd="h3">Subtítulo</button><button data-cmd="p">Parágrafo</button>
+          <span class="sep"></span>
+          <button data-cmd="bold"><b>N</b></button><button data-cmd="italic"><i>I</i></button>
+          <button data-cmd="insertUnorderedList">Lista</button><button data-cmd="insertOrderedList">Lista numerada</button>
+          <button data-cmd="link">Link</button><button data-cmd="removeFormat">Limpar</button>
+          <span class="sep"></span>
+          <button data-cmd="imagem">Imagem</button><button data-cmd="guia">Guia grátis</button>
+        </div>
+        <div class="corpo" id="corpo" contenteditable="true"></div>
+        <input type="file" id="fImg" accept="image/jpeg,image/png,image/webp" class="oculto">
+      </div>
+    </div>
+  </section>
+
+  <!-- NEWSLETTER -->
+  <section id="aba-newsletter" class="oculto">
+    <div class="kpis" id="kpisNews"></div>
+    <div class="card">
+      <h2>Inscritos</h2>
+      <div class="linha-filtro"><input id="buscaNews" placeholder="Buscar e-mail"><select id="filtroIsca"><option value="">Todas as origens</option></select><select id="filtroStatus"><option value="">Todos</option><option value="ativo">Ativos</option><option value="descadastrado">Descadastrados</option></select><button class="btn sec" id="btnCsv">Exportar CSV</button></div>
+      <div id="tabelaNews">Carregando…</div>
+    </div>
+  </section>
+
+  <!-- GUIAS -->
+  <section id="aba-guias" class="oculto">
+    <div class="card"><div class="ed-top"><h2 style="margin:0">Guias grátis</h2><button class="btn" id="btnNovoGuia">Novo guia</button></div><div class="lista" id="listaGuias">Carregando…</div></div>
+    <div class="card oculto" id="formGuia">
+      <div class="ed-top"><h2 style="margin:0" id="tituloFormGuia">Guia</h2><div class="acoes"><button class="btn sec" id="btnExcluirGuia">Excluir</button><button class="btn sec" id="btnFecharGuia">Fechar</button><button class="btn" id="btnSalvarGuia">Salvar guia</button></div></div>
+      <div class="grid2">
+        <div class="field"><label>Código (sem espaço)</label><input id="gChave" placeholder="ex.: sono"></div>
+        <div class="field"><label>Situação</label><select id="gAtivo"><option value="true">Ativo</option><option value="false">Pausado</option></select></div>
+        <div class="field"><label>Nome do guia</label><input id="gTitulo"></div>
+        <div class="field"><label>Assunto do e-mail</label><input id="gAssunto"></div>
+      </div>
+      <div class="field"><label>Prévia do e-mail (aparece ao lado do assunto)</label><input id="gPre"></div>
+      <div class="field"><label>Resumo</label><textarea id="gResumo"></textarea></div>
+      <div class="field"><label>O que tem dentro (uma linha por item: Título | descrição)</label><textarea id="gItens" style="min-height:110px"></textarea></div>
+      <div class="field"><label>Por onde começar (dica da farmacêutica)</label><textarea id="gDica"></textarea></div>
+      <div class="field"><label>Artigos sugeridos (uma linha por artigo: Título | /endereco | /img/capa.jpg)</label><textarea id="gArtigos"></textarea></div>
+      <div class="grid2">
+        <div class="field"><label>Cor principal</label><input id="gCor" type="color"></div>
+        <div class="field"><label>Cor escura</label><input id="gCorEsc" type="color"></div>
+      </div>
+      <div class="grid2">
+        <div class="field"><label>Produto: nome</label><input id="gProdT"></div>
+        <div class="field"><label>Produto: link na loja</label><input id="gProdU"></div>
+        <div class="field"><label>Produto: frase curta</label><input id="gProdTxt"></div>
+        <div class="field"><label>Produto: imagem</label><input id="gProdImg" placeholder="/img/produtos/x.png"></div>
+      </div>
+      <div class="grid2">
+        <div class="field"><label>PDF do guia</label><input id="gArquivo" readonly><input type="file" id="gPdf" accept="application/pdf" class="oculto"><button class="btn sec peq" id="btnPdf">Enviar PDF</button></div>
+        <div class="field"><label>Capa do guia (imagem)</label><input id="gCapa" readonly><input type="file" id="gCapaFile" accept="image/jpeg,image/png" class="oculto"><button class="btn sec peq" id="btnGCapa">Enviar capa</button></div>
+      </div>
+      <div class="msg" id="msgGuia"></div>
+    </div>
+  </section>
+</div>
+
+<script>
+const SUPABASE_URL = 'https://gbbjpltqmbhlfluqhrmg.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdiYmpwbHRxbWJobGZsdXFocm1nIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODMzNDY3ODAsImV4cCI6MjA5ODkyMjc4MH0.Gi3iw6IMyJ_6wrOG3WOcHPTW5Mo1IROTH3x_2qTyzrA';
+const supa = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const BLOG = 'https://blog.farmaciabioflora.com.br';
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const hojeBR = () => new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo' }).format(new Date());
+const hojeISO = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date());
+
+async function api(corpo){
+  const { data, error } = await supa.functions.invoke('blog-admin', { body: corpo });
+  if(error){
+    let d = null; try{ d = await error.context.json(); }catch(e){}
+    if(d && d.erro && String(d.erro).includes('sem_token')) $('avisoToken').classList.remove('oculto');
+    throw new Error(d && d.erro ? d.erro : error.message);
+  }
+  return data;
+}
+function msg(el, txt, tipo){ el.textContent = txt; el.className = 'msg ' + (tipo || ''); }
+function arquivoBase64(f){ return new Promise((ok, falha) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = falha; r.readAsDataURL(f); }); }
+function nomeArquivo(f){ const ext = (f.name.split('.').pop() || 'jpg').toLowerCase(); const base = f.name.replace(/\.[^.]+$/, '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'arquivo'; return base + '-' + Date.now().toString(36) + '.' + ext; }
+
+/* abas */
+document.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => {
+  document.querySelectorAll('.tab').forEach((x) => x.classList.toggle('on', x === b));
+  ['artigos','newsletter','guias'].forEach((a) => $('aba-' + a).classList.toggle('oculto', a !== b.dataset.aba));
+  if(b.dataset.aba === 'newsletter') carregarNews();
+  if(b.dataset.aba === 'guias') carregarGuias();
+}));
+
+/* ARTIGOS */
+let atual = null; // { caminho, sha, doc }
+async function carregarArtigos(){
+  try{
+    const d = await api({ acao: 'listar' });
+    const nomes = d.arquivos.map((a) => a.nome).filter((n) => n !== 'index.html' && n !== 'sobre.html');
+    $('listaArtigos').innerHTML = nomes.map((n) => `<div class="item" data-c="${esc(n)}"><b>${esc(n.replace('.html','').replace(/-/g,' '))}</b><small>/${esc(n.replace('.html',''))}</small></div>`).join('') || 'Nenhum artigo.';
+    $('listaArtigos').querySelectorAll('.item').forEach((el) => el.addEventListener('click', () => abrirArtigo(el.dataset.c)));
+  }catch(e){ $('listaArtigos').textContent = 'Não foi possível carregar: ' + e.message; }
+}
+async function abrirArtigo(caminho){
+  msg($('msgEditor'), 'Abrindo…');
+  $('listaArtigosCard').classList.add('oculto'); $('editor').classList.remove('oculto');
+  try{
+    const d = await api({ acao: 'ler', caminho });
+    const doc = new DOMParser().parseFromString(d.html, 'text/html');
+    atual = { caminho, sha: d.sha, doc };
+    const t = doc.querySelector('title').textContent.replace(/ \| Blog Bioflora$/, '');
+    $('fTitle').value = t; $('fDesc').value = doc.querySelector('meta[name="description"]')?.content || '';
+    const h1 = doc.querySelector('.ahero h1'); $('fH1').value = h1 ? h1.textContent.trim() : '';
+    $('fDest').value = doc.querySelector('.ahero .float .n')?.textContent.trim() || '';
+    $('fDestTxt').value = doc.querySelector('.ahero .float small')?.textContent.trim() || '';
+    const capa = doc.querySelector('.ahero .r img'); $('capaImg').src = capa ? new URL(capa.getAttribute('src'), BLOG + '/').href : '';
+    const art = doc.querySelector('article.prose');
+    $('corpo').innerHTML = art ? art.innerHTML : '';
+    $('corpo').querySelectorAll('img').forEach((i) => { i.src = new URL(i.getAttribute('src'), BLOG + '/').href; });
+    contar(); msg($('msgEditor'), '');
+  }catch(e){ msg($('msgEditor'), 'Erro ao abrir: ' + e.message, 'erro'); }
+}
+function contar(){ $('cTitle').textContent = $('fTitle').value.length + ' de 60 recomendados'; $('cDesc').textContent = $('fDesc').value.length + ' de 155 recomendados'; }
+$('fTitle').addEventListener('input', contar); $('fDesc').addEventListener('input', contar);
+$('btnVoltar').addEventListener('click', () => { if(!confirm('Sair sem publicar? As alterações não salvas serão perdidas.')) return; atual = null; $('editor').classList.add('oculto'); $('listaArtigosCard').classList.remove('oculto'); });
+
+/* barra de formatação */
+$('toolbar').addEventListener('mousedown', (e) => e.preventDefault());
+$('toolbar').addEventListener('click', async (e) => {
+  const b = e.target.closest('button'); if(!b) return;
+  const c = b.dataset.cmd; $('corpo').focus();
+  if(c === 'h2' || c === 'h3' || c === 'p') document.execCommand('formatBlock', false, c);
+  else if(c === 'link'){ const u = prompt('Endereço do link (https://...)'); if(u) document.execCommand('createLink', false, u); }
+  else if(c === 'imagem') $('fImg').click();
+  else if(c === 'guia') inserirGuia();
+  else document.execCommand(c, false, null);
+});
+$('fImg').addEventListener('change', async () => {
+  const f = $('fImg').files[0]; if(!f) return;
+  if(f.size > 2.5e6){ alert('Imagem muito grande. Use até 2,5 MB.'); return; }
+  msg($('msgEditor'), 'Enviando imagem…');
+  try{
+    const r = await api({ acao: 'enviar', caminho: 'img/uploads/' + nomeArquivo(f), base64: await arquivoBase64(f) });
+    $('corpo').focus(); document.execCommand('insertHTML', false, `<p><img src="${BLOG + r.url}" alt="" style="max-width:100%;border-radius:16px"></p>`);
+    msg($('msgEditor'), 'Imagem inserida.', 'ok');
+  }catch(e){ msg($('msgEditor'), 'Erro ao enviar a imagem: ' + e.message, 'erro'); }
+  $('fImg').value = '';
+});
+async function inserirGuia(){
+  const { data } = await supa.from('blog_iscas').select('chave,dados').eq('ativo', true);
+  if(!data || !data.length){ alert('Nenhum guia ativo.'); return; }
+  const ch = prompt('Qual guia? ' + data.map((g) => g.chave).join(', '), data[0].chave);
+  const g = data.find((x) => x.chave === ch); if(!g) return;
+  const d = g.dados;
+  const html = `<aside class="isca" style="background:radial-gradient(120% 140% at 90% 10%,${d.cor} 0,${d.cor} 40%,${d.corEsc} 100%)"><img class="capa" src="${d.capa}" alt="Capa do ${esc(d.titulo)}" width="140" loading="lazy"><div><span class="rot">Material grátis · PDF</span><h3>Receba o ${esc(d.titulo)} no seu e-mail</h3><p class="chama">${esc(d.resumo)}</p><form data-isca="${g.chave}"><input type="email" name="email" placeholder="Seu melhor e-mail" required aria-label="Seu e-mail"><button type="submit">Quero o guia</button></form><p class="isca-lgpd">Ao pedir, você concorda em receber o material e a newsletter. <a href="/privacidade">Privacidade</a>.</p><p class="isca-msg" role="status"></p><div class="ok"><span class="check">✓</span><div><b>Guia enviado!</b><span>Confira sua caixa de entrada (e o spam, por garantia).</span></div></div></div></aside><p></p>`;
+  $('corpo').focus(); document.execCommand('insertHTML', false, html);
+}
+
+/* capa */
+$('btnCapa').addEventListener('click', () => $('fCapa').click());
+$('fCapa').addEventListener('change', async () => {
+  const f = $('fCapa').files[0]; if(!f) return;
+  if(f.size > 2.5e6){ alert('Imagem muito grande. Use até 2,5 MB.'); return; }
+  msg($('msgCapa'), 'Enviando…');
+  try{
+    const r = await api({ acao: 'enviar', caminho: 'img/uploads/' + nomeArquivo(f), base64: await arquivoBase64(f) });
+    atual.novaCapa = r.url; $('capaImg').src = BLOG + r.url; msg($('msgCapa'), 'Foto enviada. Publique para aplicar.', 'ok');
+  }catch(e){ msg($('msgCapa'), 'Erro: ' + e.message, 'erro'); }
+  $('fCapa').value = '';
+});
+
+/* montar o HTML final */
+function montarHtml(){
+  const doc = atual.doc.cloneNode(true);
+  const titulo = $('fTitle').value.trim(), desc = $('fDesc').value.trim();
+  doc.querySelector('title').textContent = titulo + ' | Blog Bioflora';
+  doc.querySelectorAll('meta[name="description"],meta[property="og:description"]').forEach((m) => m.setAttribute('content', desc));
+  const ogt = doc.querySelector('meta[property="og:title"]'); if(ogt) ogt.setAttribute('content', titulo);
+  const h1 = doc.querySelector('.ahero h1');
+  if(h1 && h1.textContent.trim() !== $('fH1').value.trim()) h1.textContent = $('fH1').value.trim();
+  const n = doc.querySelector('.ahero .float .n'); if(n) n.textContent = $('fDest').value.trim();
+  const sm = doc.querySelector('.ahero .float small'); if(sm) sm.textContent = $('fDestTxt').value.trim();
+  if(atual.novaCapa){
+    const im = doc.querySelector('.ahero .r img'); if(im) im.setAttribute('src', atual.novaCapa);
+    const og = doc.querySelector('meta[property="og:image"]'); if(og) og.setAttribute('content', BLOG + atual.novaCapa);
+  }
+  const art = doc.querySelector('article.prose');
+  const tmp = document.createElement('div'); tmp.innerHTML = $('corpo').innerHTML;
+  tmp.querySelectorAll('img').forEach((i) => { const s = i.getAttribute('src') || ''; if(s.startsWith(BLOG)) i.setAttribute('src', s.slice(BLOG.length)); });
+  tmp.querySelectorAll('[style=""]').forEach((x) => x.removeAttribute('style'));
+  if(art) art.innerHTML = '\n' + tmp.innerHTML + '\n    ';
+  if(tmp.querySelector('form[data-isca]') && !doc.querySelector('script[src="/isca.js"]')){ const sc = doc.createElement('script'); sc.src = '/isca.js'; sc.defer = true; doc.body.appendChild(sc); }
+  // data de atualização e schema
+  doc.querySelectorAll('.ahero .by span').forEach((s) => { s.innerHTML = s.innerHTML.replace(/(atualizado em )?\d{2}\/\d{2}\/\d{4}/, 'atualizado em ' + hojeBR()); });
+  const ld = doc.querySelector('script[type="application/ld+json"]');
+  if(ld){ try{ const j = JSON.parse(ld.textContent); const g = j['@graph'] || [j]; g.forEach((x) => { if(x['@type'] === 'Article'){ x.headline = titulo; x.dateModified = hojeISO(); } if(x['@type'] === 'FAQPage'){ const faq = [...tmp.querySelectorAll('details')].map((d) => ({ '@type':'Question', name: d.querySelector('summary')?.textContent.trim() || '', acceptedAnswer: { '@type':'Answer', text: (d.textContent.replace(d.querySelector('summary')?.textContent || '', '')).trim() } })); if(faq.length) x.mainEntity = faq; } }); ld.textContent = JSON.stringify(j); }catch(e){} }
+  return '<!doctype html>\n' + doc.documentElement.outerHTML;
+}
+function htmlBalanceado(html){
+  const vazio = new Set(['img','br','meta','link','input','hr','source','wbr','path','circle','rect','use']);
+  const pilha = []; const re = /<\/?([a-zA-Z][a-zA-Z0-9-]*)[^>]*?(\/?)>/g; let m;
+  const semScript = html.replace(/<script[\s\S]*?<\/script>/gi, '').replace(/<!--[\s\S]*?-->/g, '');
+  while((m = re.exec(semScript))){ const t = m[1].toLowerCase(); if(vazio.has(t) || m[2] === '/') continue; if(m[0][1] === '/'){ if(pilha[pilha.length-1] === t) pilha.pop(); else return false; } else pilha.push(t); }
+  return pilha.length === 0;
+}
+$('btnPrevia').addEventListener('click', () => {
+  const html = montarHtml().replace('<head>', `<head><base href="${BLOG}/">`);
+  const w = window.open(); w.document.open(); w.document.write(html); w.document.close();
+});
+$('btnPublicar').addEventListener('click', async () => {
+  if(!$('fTitle').value.trim() || !$('fDesc').value.trim()){ msg($('msgEditor'), 'Preencha o título e a descrição do Google.', 'erro'); return; }
+  const html = montarHtml();
+  if(!htmlBalanceado(html)){ msg($('msgEditor'), 'O texto tem uma marcação quebrada. Desfaça a última alteração e tente de novo.', 'erro'); return; }
+  if(!confirm('Publicar as alterações no blog?')) return;
+  $('btnPublicar').disabled = true; msg($('msgEditor'), 'Publicando…');
+  try{
+    const r = await api({ acao: 'salvar', caminho: atual.caminho, sha: atual.sha, html });
+    atual.sha = r.sha; atual.doc = new DOMParser().parseFromString(html, 'text/html'); atual.novaCapa = null;
+    msg($('msgEditor'), 'Publicado. O blog atualiza em 1 a 2 minutos.', 'ok');
+  }catch(e){ msg($('msgEditor'), 'Não publicou: ' + (e.message.includes('409') ? 'o artigo foi alterado por outra pessoa. Abra de novo.' : e.message), 'erro'); }
+  $('btnPublicar').disabled = false;
+});
+
+/* NEWSLETTER */
+let inscritos = [];
+async function carregarNews(){
+  const { data, error } = await supa.from('blog_newsletter').select('id,email,origem,isca,status,criado_em,isca_enviada_em').order('criado_em', { ascending: false });
+  if(error){ $('tabelaNews').textContent = 'Erro: ' + error.message; return; }
+  inscritos = data || [];
+  const ativos = inscritos.filter((x) => x.status === 'ativo').length;
+  const mes = inscritos.filter((x) => (x.criado_em || '').slice(0, 7) === hojeISO().slice(0, 7)).length;
+  const comGuia = inscritos.filter((x) => x.isca_enviada_em).length;
+  $('kpisNews').innerHTML = `<div class="kpi dest"><div class="l">Inscritos ativos</div><div class="v">${ativos}</div></div><div class="kpi"><div class="l">Novos no mês</div><div class="v">${mes}</div></div><div class="kpi"><div class="l">Receberam guia</div><div class="v">${comGuia}</div></div><div class="kpi"><div class="l">Descadastrados</div><div class="v">${inscritos.length - ativos}</div></div>`;
+  const iscas = [...new Set(inscritos.map((x) => x.isca).filter(Boolean))];
+  $('filtroIsca').innerHTML = '<option value="">Todas as origens</option><option value="_news">Só newsletter</option>' + iscas.map((i) => `<option>${esc(i)}</option>`).join('');
+  desenharNews();
+}
+function filtrados(){
+  const q = $('buscaNews').value.trim().toLowerCase(), is = $('filtroIsca').value, st = $('filtroStatus').value;
+  return inscritos.filter((x) => (!q || x.email.includes(q)) && (!is || (is === '_news' ? !x.isca : x.isca === is)) && (!st || x.status === st));
+}
+function desenharNews(){
+  const l = filtrados();
+  $('tabelaNews').innerHTML = l.length ? `<table class="t"><thead><tr><th>E-mail</th><th>Guia</th><th>Página</th><th>Desde</th><th>Situação</th><th></th></tr></thead><tbody>${l.map((x) => `<tr><td>${esc(x.email)}</td><td>${esc(x.isca || '—')}</td><td>${esc(x.origem || '—')}</td><td>${x.criado_em ? new Date(x.criado_em).toLocaleDateString('pt-BR') : '—'}</td><td><span class="pill ${esc(x.status)}">${esc(x.status)}</span></td><td>${x.status === 'ativo' ? `<button class="btn sec peq" data-id="${x.id}">Descadastrar</button>` : ''}</td></tr>`).join('')}</tbody></table>` : 'Nenhum inscrito com esses filtros.';
+  $('tabelaNews').querySelectorAll('button[data-id]').forEach((b) => b.addEventListener('click', async () => {
+    if(!confirm('Descadastrar este e-mail? Ele deixa de receber a newsletter.')) return;
+    const { error } = await supa.from('blog_newsletter').update({ status: 'descadastrado', consentimento: false }).eq('id', b.dataset.id);
+    if(error) alert('Erro: ' + error.message); else carregarNews();
+  }));
+}
+['buscaNews','filtroIsca','filtroStatus'].forEach((id) => $(id).addEventListener('input', desenharNews));
+$('btnCsv').addEventListener('click', () => {
+  const l = filtrados(); const csv = 'email;guia;pagina;desde;situacao\n' + l.map((x) => [x.email, x.isca || '', x.origem || '', (x.criado_em || '').slice(0, 10), x.status].join(';')).join('\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv' })); a.download = 'newsletter-blog-' + hojeISO() + '.csv'; a.click();
+});
+
+/* GUIAS */
+let guias = [], guiaAberto = null;
+async function carregarGuias(){
+  const { data, error } = await supa.from('blog_iscas').select('*').order('chave');
+  if(error){ $('listaGuias').textContent = 'Erro: ' + error.message; return; }
+  guias = data || [];
+  const { data: env } = await supa.from('blog_newsletter').select('isca').not('isca_enviada_em', 'is', null);
+  const cont = {}; (env || []).forEach((x) => { cont[x.isca] = (cont[x.isca] || 0) + 1; });
+  $('listaGuias').innerHTML = guias.map((g) => `<div class="item" data-c="${esc(g.chave)}"><b>${esc(g.dados.titulo)}</b><small>${g.ativo ? 'Ativo' : 'Pausado'} · ${cont[g.chave] || 0} envios</small></div>`).join('') || 'Nenhum guia.';
+  $('listaGuias').querySelectorAll('.item').forEach((el) => el.addEventListener('click', () => abrirGuia(guias.find((g) => g.chave === el.dataset.c))));
+}
+function abrirGuia(g){
+  guiaAberto = g; const d = g ? g.dados : { cor: '#8B1A3A', corEsc: '#4A0E20', itens: [], artigos: [] };
+  $('formGuia').classList.remove('oculto'); $('tituloFormGuia').textContent = g ? d.titulo : 'Novo guia';
+  $('gChave').value = g ? g.chave : ''; $('gChave').disabled = !!g; $('gAtivo').value = g ? String(g.ativo) : 'true';
+  $('gTitulo').value = d.titulo || ''; $('gAssunto').value = d.assunto || ''; $('gPre').value = d.preheader || ''; $('gResumo').value = d.resumo || ''; $('gDica').value = d.dica || '';
+  $('gItens').value = (d.itens || []).map((i) => i.join(' | ')).join('\n');
+  $('gArtigos').value = (d.artigos || []).map((a) => [a.t, a.u, a.img].join(' | ')).join('\n');
+  $('gCor').value = d.cor || '#8B1A3A'; $('gCorEsc').value = d.corEsc || '#4A0E20';
+  $('gProdT').value = d.produto?.t || ''; $('gProdU').value = d.produto?.u || ''; $('gProdTxt').value = d.produto?.txt || ''; $('gProdImg').value = d.produto?.img || '';
+  $('gArquivo').value = d.arquivo || ''; $('gCapa').value = d.capa || ''; msg($('msgGuia'), '');
+  $('formGuia').scrollIntoView({ behavior: 'smooth' });
+}
+$('btnExcluirGuia').addEventListener('click', async () => {
+  if(!guiaAberto){ $('formGuia').classList.add('oculto'); return; }
+  if(!confirm('Excluir o guia "' + guiaAberto.dados.titulo + '"? Os formulários dele no blog param de enviar o PDF.')) return;
+  const { error } = await supa.from('blog_iscas').delete().eq('chave', guiaAberto.chave);
+  if(error){ msg($('msgGuia'), 'Erro: ' + error.message, 'erro'); return; }
+  $('formGuia').classList.add('oculto'); guiaAberto = null; carregarGuias();
+});
+$('btnNovoGuia').addEventListener('click', () => abrirGuia(null));
+$('btnFecharGuia').addEventListener('click', () => $('formGuia').classList.add('oculto'));
+$('btnPdf').addEventListener('click', () => $('gPdf').click());
+$('btnGCapa').addEventListener('click', () => $('gCapaFile').click());
+async function enviarPara(input, pasta, destino, limite){
+  const f = input.files[0]; if(!f) return;
+  if(f.size > limite){ alert('Arquivo muito grande.'); return; }
+  msg($('msgGuia'), 'Enviando arquivo…');
+  try{ const r = await api({ acao: 'enviar', caminho: pasta + '/' + nomeArquivo(f), base64: await arquivoBase64(f) }); destino.value = r.url; msg($('msgGuia'), 'Arquivo enviado. Salve o guia para aplicar.', 'ok'); }
+  catch(e){ msg($('msgGuia'), 'Erro: ' + e.message, 'erro'); }
+  input.value = '';
+}
+$('gPdf').addEventListener('change', () => enviarPara($('gPdf'), 'materiais', $('gArquivo'), 8e6));
+$('gCapaFile').addEventListener('change', () => enviarPara($('gCapaFile'), 'img/uploads', $('gCapa'), 2.5e6));
+function clarear(hex){ const n = parseInt(hex.slice(1), 16); const m = (c) => Math.round(c + (255 - c) * 0.88); return '#' + [n >> 16, (n >> 8) & 255, n & 255].map((c) => m(c).toString(16).padStart(2, '0')).join(''); }
+$('btnSalvarGuia').addEventListener('click', async () => {
+  const chave = $('gChave').value.trim().toLowerCase();
+  if(!/^[a-z0-9-]{2,40}$/.test(chave)){ msg($('msgGuia'), 'Código inválido: use letras minúsculas, números e hífen.', 'erro'); return; }
+  if(!$('gTitulo').value.trim() || !$('gArquivo').value || !$('gCapa').value){ msg($('msgGuia'), 'Preencha o nome e envie o PDF e a capa.', 'erro'); return; }
+  const linhas = (t) => t.split('\n').map((l) => l.split('|').map((x) => x.trim())).filter((l) => l[0]);
+  const dados = {
+    titulo: $('gTitulo').value.trim(), assunto: $('gAssunto').value.trim() || ('Seu ' + $('gTitulo').value.trim() + ' chegou'), preheader: $('gPre').value.trim(),
+    arquivo: $('gArquivo').value, capa: $('gCapa').value, cor: $('gCor').value, corEsc: $('gCorEsc').value, corClara: clarear($('gCor').value),
+    resumo: $('gResumo').value.trim(), dica: $('gDica').value.trim(),
+    itens: linhas($('gItens').value).map((l) => [l[0], l[1] || '']),
+    artigos: linhas($('gArtigos').value).map((l) => ({ t: l[0], u: l[1] || '/', img: l[2] || '/img/og-bioflora.jpg' })),
+  };
+  if($('gProdT').value.trim()) dados.produto = { t: $('gProdT').value.trim(), txt: $('gProdTxt').value.trim(), u: $('gProdU').value.trim(), img: $('gProdImg').value.trim() };
+  const { data: { session } } = await supa.auth.getSession();
+  const reg = { chave, ativo: $('gAtivo').value === 'true', dados, atualizado_em: new Date().toISOString(), atualizado_por: session.user.id };
+  const { error } = guiaAberto ? await supa.from('blog_iscas').update(reg).eq('chave', chave) : await supa.from('blog_iscas').insert(reg);
+  if(error){ msg($('msgGuia'), 'Erro: ' + error.message, 'erro'); return; }
+  msg($('msgGuia'), 'Guia salvo.', 'ok'); guiaAberto = { chave, ativo: reg.ativo, dados }; $('gChave').disabled = true; carregarGuias();
+});
+
+(async function init(){
+  await requireRole(['chefia','gestao']);
+  carregarArtigos();
+})();
+</script>
+<script>(function(){var s=document.createElement("script");s.src="hub-sidebar.js?t="+Date.now();document.body.appendChild(s);})();</script>
+<script>(function(){var s=document.createElement("script");s.src="acessibilidade.js?t="+Date.now();document.body.appendChild(s);})();</script>
+</body>
+</html>
