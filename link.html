@@ -153,6 +153,21 @@
     font-weight:700;font-size:15px;
   }
 
+  /* ---- GHK-Cu BANNER ---- */
+  .ghk-banner{
+    margin:14px 20px 0;display:flex;align-items:center;gap:6px;
+    background:linear-gradient(135deg,#BFE0E6 0%,#8EC5CF 100%);
+    border-radius:var(--radius);padding:18px 8px 18px 22px;color:#0B3B47;
+    text-align:left;cursor:pointer;overflow:hidden;position:relative;
+    box-shadow:0 14px 30px rgba(42,127,148,0.28);text-decoration:none;
+  }
+  .ghk-banner .gt{flex:1;min-width:0}
+  .ghk-banner .tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;background:rgba(255,255,255,.65);border-radius:99px;padding:4px 10px;margin-bottom:8px}
+  .ghk-banner h3{font-size:24px;font-weight:700;line-height:1.15;margin-bottom:6px}
+  .ghk-banner p{font-size:14px;line-height:1.4;margin-bottom:12px;opacity:.9}
+  .ghk-banner .go{display:inline-flex;background:#0B3B47;color:#fff;border-radius:var(--radius-pill);padding:9px 16px;font-weight:700;font-size:14px}
+  .ghk-banner img{width:128px;height:128px;object-fit:cover;border-radius:18px;flex-shrink:0;mix-blend-mode:multiply}
+
   /* ---- SECTION HEAD ---- */
   .section-head{
     padding:32px 24px 4px;
@@ -406,6 +421,16 @@
       <span class="go">Responder agora →</span>
       <div class="quiz-banner-photo"></div>
     </div>
+
+    <a class="ghk-banner fade-in" href="https://wa.me/5535984493997?text=Ol%C3%A1!%20Quero%20saber%20mais%20sobre%20o%20s%C3%A9rum%20GHK-Cu" target="_blank">
+      <div class="gt">
+        <span class="tag">Novidade</span>
+        <h3>GHK-Cu</h3>
+        <p>Peptídeo para regeneração da pele e saúde capilar. Fale com a farmacêutica.</p>
+        <span class="go">Quero saber mais →</span>
+      </div>
+      <img src="link-ghk.jpg" alt="Sérum GHK-Cu Bioflora">
+    </a>
   </div>
 
   <!-- PRODUCT CAROUSEL -->
@@ -617,7 +642,7 @@ function track(event, data){
   sb.from('link_bio_events').insert({ event, data: {...(data||{}), ...utmParams} })
     .then(({error}) => { if(error) console.warn('track error', error); });
 }
-document.querySelectorAll('.wa-card, .pcard-cta, .social-btn, .visit-btn, .quiz-banner').forEach(el=>{
+document.querySelectorAll('.wa-card, .pcard-cta, .social-btn, .visit-btn, .quiz-banner, .ghk-banner').forEach(el=>{
   el.addEventListener('click', ()=> track('click', {label: el.textContent?.trim().slice(0,40) || el.getAttribute('aria-label')}));
 });
 
