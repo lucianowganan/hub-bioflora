@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Escala da Equipe — Hub Bioflora</title>
+<link href="https://fonts.googleapis.com/css2?family=Maven+Pro:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="auth-guard.js"></script>
+<style>
+  :root{--burgundy:#8B1A3A;--tint:#F7E9EE;--ink:#2A2224;--paper:#FBF9F7;--line:#E7DFE0;--gray:#6E6266;
+    --folga:#C9922B;--folga-t:#FBF1DD;--fech:#6E6266;--fech-t:#EEE9EA;--meio:#3E6B93;--meio-t:#E7EFF5;--ok:#3F7A57;--ok-t:#E8F3EC}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:'Maven Pro',sans-serif}
+  .wrap{max-width:1100px;margin:0 auto;padding:36px 28px 80px}
+  header.top{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid var(--ink);padding-bottom:20px;margin-bottom:24px;flex-wrap:wrap;gap:16px}
+  h1{font-family:'Space Grotesk',sans-serif;font-size:22px;margin:0}
+  header p{margin:2px 0 0;font-size:12.5px;color:var(--gray)}
+  .btn{font:600 13px 'Maven Pro',sans-serif;padding:10px 20px;border-radius:8px;border:none;cursor:pointer;background:var(--burgundy);color:#fff;text-decoration:none;display:inline-block}
+  .btn.sec{background:#fff;color:var(--ink);border:1px solid var(--line)}
+  .btn.sm{padding:6px 12px;font-size:12px}
+  .panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px;margin-bottom:16px}
+  .panel h2{font-family:'Space Grotesk',sans-serif;font-size:16px;margin:0 0 4px}
+  .desc{font-size:12.5px;color:var(--gray);margin:0 0 14px}
+  .bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+  .bar h3{font-family:'Space Grotesk',sans-serif;font-size:16px;margin:0;text-transform:capitalize;flex:1}
+  select,input,textarea{font:13px 'Maven Pro',sans-serif;padding:8px 10px;border:1.5px solid var(--line);border-radius:7px;width:100%}
+  .bar select{width:auto}
+  .grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+  .wd{text-align:center;font-size:10px;font-weight:700;color:var(--gray);text-transform:uppercase;padding:4px 0 8px}
+  .day{min-height:86px;border:1px solid var(--line);border-radius:8px;padding:5px 6px;background:#fff;cursor:pointer;overflow:hidden}
+  .day.empty{visibility:hidden}.day.today{border:1.5px solid var(--burgundy)}
+  .day.fech{background:var(--fech-t)}.day.meiop{background:var(--meio-t)}
+  .num{font-size:11px;font-weight:700;color:var(--gray)}
+  .tag{font-size:10px;line-height:1.3;border-radius:4px;padding:1px 5px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff}
+  .tag.folga{background:var(--folga);color:#3D2E00}.tag.fechado{background:var(--fech)}.tag.meio{background:var(--meio)}
+  .tag.ferias,.tag.afastado{background:#B4472F}.tag.trabalho{background:var(--ok)}
+  .leg{display:flex;gap:14px;flex-wrap:wrap;font-size:11.5px;color:var(--gray);margin-top:12px}
+  .leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:14px}
+  .card{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--paper)}
+  .card small{display:block;font-size:11px;color:var(--gray);font-weight:700;text-transform:uppercase;margin-bottom:4px}
+  .card b{font-family:'Space Grotesk',sans-serif;font-size:18px}
+  .info{padding:12px 0;border-bottom:1px solid var(--line)}.info:last-child{border:0}
+  .info h4{margin:0 0 4px;font-size:14px}.info p{margin:0;font-size:13px;line-height:1.5;white-space:pre-wrap;color:#4a3f42}
+  .row{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
+  #mod{position:fixed;inset:0;background:rgba(0,0,0,.4);display:none;align-items:center;justify-content:center;z-index:80;padding:16px}
+  #mod .box{background:#fff;border-radius:14px;padding:22px;width:100%;max-width:460px;max-height:90vh;overflow:auto}
+  .f2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+  label{font-size:11px;font-weight:700;color:var(--gray);display:block;margin-bottom:3px}
+  .only-chefia{display:none}.chefia .only-chefia{display:block}
+  @media(max-width:720px){.wrap{padding:18px 14px 80px}.day{min-height:60px;padding:3px}.tag{font-size:9px;padding:0 3px}input,select,textarea{font-size:16px}.f2{grid-template-columns:1fr}}
+</style>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<script>document.write('<link rel="stylesheet" href="hub-tema.css?t='+Date.now()+'">');</script>
+</head>
+<body>
+<div class="wrap" id="app">
+  <header class="top">
+    <div><h1>Escala da Equipe</h1><p>Folgas, horários e dias de funcionamento — escala 5x2</p></div>
+    <div style="display:flex;gap:10px"><a href="calendario-interno.html" class="btn sec">← Calendário Interno</a><a href="index.html" class="btn sec">Hub</a></div>
+  </header>
+
+  <div class="panel">
+    <div class="bar">
+      <h3 id="mesLabel"></h3>
+      <select id="selPessoa" onchange="render()"><option value="">Equipe toda</option></select>
+      <button class="btn sec sm" onclick="mes(-1)">← Anterior</button>
+      <button class="btn sec sm" onclick="hoje()">Hoje</button>
+      <button class="btn sec sm" onclick="mes(1)">Próximo →</button>
+    </div>
+    <div id="indiv"></div>
+    <div class="grid" id="grid"></div>
+    <div class="leg"><span><i style="background:var(--folga)"></i>Folga</span><span><i style="background:var(--meio)"></i>Meio período</span><span><i style="background:var(--fech)"></i>Fechado</span><span><i style="background:#B4472F"></i>Férias / afastado</span></div>
+    <p class="desc only-chefia" style="margin:12px 0 0">Chefia: clique em um dia para lançar ou remover folgas, fechamentos e horários.</p>
+  </div>
+
+  <div class="panel">
+    <div style="display:flex;justify-content:space-between;align-items:center"><div><h2>Avisos e cobertura</h2><p class="desc">Regras da escala, cobertura do balcão e situações especiais</p></div>
+      <button class="btn sm only-chefia" onclick="editInfo()">+ Novo bloco</button></div>
+    <div id="infos"></div>
+  </div>
+
+  <div class="panel only-chefia">
+    <div style="display:flex;justify-content:space-between;align-items:center"><div><h2>Colaboradores da escala</h2><p class="desc">Horário padrão de cada pessoa (aparece na visão individual)</p></div>
+      <button class="btn sm" onclick="editPessoa()">+ Adicionar</button></div>
+    <div id="pessoas"></div>
+  </div>
+</div>
+<div id="mod"><div class="box" id="modBox"></div></div>
+
+<script>
+const supa = window.supabase.createClient('https://gbbjpltqmbhlfluqhrmg.supabase.co','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdiYmpwbHRxbWJobGZsdXFocm1nIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODMzNDY3ODAsImV4cCI6MjA5ODkyMjc4MH0.Gi3iw6IMyJ_6wrOG3WOcHPTW5Mo1IROTH3x_2qTyzrA');
+const TIPOS={folga:'Folga',fechado:'Fechado',meio:'Meio período',ferias:'Férias',afastado:'Afastado',trabalho:'Horário especial'};
+let papel=null,cur=new Date(2026,11,1),dias=[],pessoas=[],infos=[];
+const pad=n=>String(n).padStart(2,'0');
+const key=(y,m,d)=>`${y}-${pad(m+1)}-${pad(d)}`;
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const hh=t=>t?t.replace(':','h').replace(/h00$/,'h'):'';
+
+async function init(){
+  const r=await requireRole(['chefia','rh','gestao','laboratorio','recepcao','conferencia','atendente','cpd']);
+  papel=r.papel; if(papel==='chefia') document.getElementById('app').classList.add('chefia');
+  const t=new Date(); if(t>=new Date(2026,11,1)) cur=new Date(t.getFullYear(),t.getMonth(),1);
+  await carregar();
+}
+async function carregar(){
+  const ini=key(cur.getFullYear(),cur.getMonth(),1), fim=key(cur.getFullYear(),cur.getMonth(),new Date(cur.getFullYear(),cur.getMonth()+1,0).getDate());
+  const [a,b,c]=await Promise.all([
+    supa.from('escala_dias').select('*').gte('data',ini).lte('data',fim).order('data'),
+    supa.from('escala_pessoas').select('*').order('ordem').order('nome'),
+    supa.from('escala_info').select('*').order('ordem')]);
+  dias=a.data||[]; pessoas=b.data||[]; infos=c.data||[];
+  const sel=document.getElementById('selPessoa'), v=sel.value;
+  sel.innerHTML='<option value="">Equipe toda</option>'+pessoas.map(p=>`<option ${p.nome===v?'selected':''}>${esc(p.nome)}</option>`).join('');
+  render(); renderInfos(); renderPessoas();
+}
+function mes(d){cur=new Date(cur.getFullYear(),cur.getMonth()+d,1);carregar()}
+function hoje(){const t=new Date();cur=new Date(t.getFullYear(),t.getMonth(),1);carregar()}
+
+function render(){
+  const y=cur.getFullYear(),m=cur.getMonth(),p=document.getElementById('selPessoa').value;
+  document.getElementById('mesLabel').textContent=cur.toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
+  const pes=pessoas.find(x=>x.nome===p);
+  document.getElementById('indiv').innerHTML=pes?`<div class="cards">
+    <div class="card"><small>${esc(pes.setor||'Colaborador')}</small><b>${esc(pes.nome)}</b></div>
+    <div class="card"><small>Horário</small><b>${pes.inicio?hh(pes.inicio)+' – '+hh(pes.fim):'a definir'}</b></div>
+    <div class="card"><small>Almoço</small><b>${pes.almoco_inicio?hh(pes.almoco_inicio)+' – '+hh(pes.almoco_fim):'a definir'}</b></div>
+    <div class="card"><small>Folgas no mês</small><b>${dias.filter(d=>d.pessoa===p&&d.tipo==='folga').map(d=>d.data.slice(8)+'/'+d.data.slice(5,7)).join(', ')||'—'}</b></div></div>`:'';
+  const wd=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'];
+  let h=wd.map(d=>`<div class="wd">${d}</div>`).join('');
+  const off=(new Date(y,m,1).getDay()+6)%7, tot=new Date(y,m+1,0).getDate(), hj=new Date();
+  for(let i=0;i<off;i++) h+='<div class="day empty"></div>';
+  for(let d=1;d<=tot;d++){
+    const k=key(y,m,d);
+    let doDia=dias.filter(x=>x.data===k&&(!p||x.pessoa===p||x.pessoa==='*'));
+    const fech=doDia.some(x=>x.tipo==='fechado'), meio=doDia.some(x=>x.tipo==='meio'&&x.pessoa==='*');
+    const isHj=hj.getFullYear()===y&&hj.getMonth()===m&&hj.getDate()===d;
+    h+=`<div class="day ${fech?'fech':''} ${meio?'meiop':''} ${isHj?'today':''}" onclick="abrirDia('${k}')"><div class="num">${d}</div>`+
+      (doDia.length?doDia.map(x=>{
+        const nome=x.pessoa==='*'?'':esc(x.pessoa)+' · ';
+        const txt=x.tipo==='fechado'?(x.obs?esc(x.obs):'Fechado'):x.tipo==='meio'?`${nome}${hh(x.inicio)}–${hh(x.fim)}`:x.tipo==='trabalho'?`${nome}${hh(x.inicio)}–${hh(x.fim)}`:`${nome}${TIPOS[x.tipo]}`;
+        return `<div class="tag ${x.tipo}" title="${esc(txt)}">${txt}</div>`}).join(''):(p||fech?'':'<div style="font-size:10px;color:#9a8f92;margin-top:4px">Equipe completa</div>'))+'</div>';
+  }
+  document.getElementById('grid').innerHTML=h;
+}
+
+function abrirDia(k){
+  const doDia=dias.filter(x=>x.data===k);
+  const fmt=new Date(k+'T00:00:00').toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
+  const ch=papel==='chefia';
+  let h=`<h2 style="margin:0 0 12px;text-transform:capitalize;font-family:'Space Grotesk'">${fmt}</h2>`;
+  h+=doDia.length?doDia.map(x=>`<div class="row"><span><b>${x.pessoa==='*'?'Farmácia':esc(x.pessoa)}</b> — ${TIPOS[x.tipo]}${x.inicio?' '+hh(x.inicio)+'–'+hh(x.fim):''}${x.obs?' · '+esc(x.obs):''}</span>${ch?`<button class="btn sec sm" onclick="delDia('${x.id}')">Remover</button>`:''}</div>`).join(''):'<p class="desc">Equipe completa, sem lançamentos.</p>';
+  if(ch) h+=`<h4 style="margin:16px 0 8px">Novo lançamento</h4><div class="f2">
+    <div><label>Quem</label><select id="nPes"><option value="*">Farmácia toda</option>${pessoas.map(p=>`<option>${esc(p.nome)}</option>`).join('')}</select></div>
+    <div><label>Tipo</label><select id="nTipo">${Object.entries(TIPOS).map(([a,b])=>`<option value="${a}">${b}</option>`).join('')}</select></div>
+    <div><label>Início</label><input id="nIni" type="time"></div><div><label>Fim</label><input id="nFim" type="time"></div></div>
+    <label>Observação</label><input id="nObs" style="margin-bottom:12px"><button class="btn" onclick="addDia('${k}')">Lançar</button>`;
+  h+=`<button class="btn sec" style="margin-left:8px" onclick="fechar()">Fechar</button>`;
+  abrir(h);
+}
+const abrir=h=>{document.getElementById('modBox').innerHTML=h;document.getElementById('mod').style.display='flex'};
+const fechar=()=>document.getElementById('mod').style.display='none';
+document.getElementById('mod').addEventListener('click',e=>{if(e.target.id==='mod')fechar()});
+
+async function addDia(k){
+  const row={data:k,pessoa:nPes.value,tipo:nTipo.value,inicio:nIni.value||null,fim:nFim.value||null,obs:nObs.value.trim()||null};
+  const {error}=await supa.from('escala_dias').upsert(row,{onConflict:'data,pessoa'});
+  if(error){alert('Erro: '+error.message);return}
+  await carregar(); abrirDia(k);
+}
+async function delDia(id){
+  const d=dias.find(x=>x.id===id);
+  const {error}=await supa.from('escala_dias').delete().eq('id',id);
+  if(error){alert('Erro: '+error.message);return}
+  await carregar(); abrirDia(d.data);
+}
+
+function renderInfos(){
+  const ch=papel==='chefia';
+  document.getElementById('infos').innerHTML=infos.length?infos.map(i=>`<div class="info"><div style="display:flex;justify-content:space-between;gap:8px"><h4>${esc(i.titulo)}</h4>${ch?`<span><button class="btn sec sm" onclick="editInfo('${i.id}')">Editar</button></span>`:''}</div><p>${esc(i.texto)}</p></div>`).join(''):'<p class="desc">Nenhum aviso.</p>';
+}
+function editInfo(id){
+  const i=infos.find(x=>x.id===id)||{titulo:'',texto:'',ordem:infos.length+1};
+  abrir(`<h2 style="margin:0 0 12px;font-family:'Space Grotesk'">${id?'Editar bloco':'Novo bloco'}</h2><label>Título</label><input id="iT" value="${esc(i.titulo)}" style="margin-bottom:10px"><label>Texto</label><textarea id="iX" rows="8">${esc(i.texto)}</textarea>
+  <div style="margin-top:14px;display:flex;gap:8px"><button class="btn" onclick="salvaInfo('${id||''}')">Salvar</button>${id?`<button class="btn sec" onclick="delInfo('${id}')">Excluir</button>`:''}<button class="btn sec" onclick="fechar()">Cancelar</button></div>`);
+}
+async function salvaInfo(id){
+  const row={titulo:iT.value.trim(),texto:iX.value};
+  if(!row.titulo){alert('Dê um título.');return}
+  const r=id?await supa.from('escala_info').update(row).eq('id',id):await supa.from('escala_info').insert({...row,ordem:infos.length+1});
+  if(r.error){alert('Erro: '+r.error.message);return}
+  fechar();carregar();
+}
+async function delInfo(id){ if(!confirm('Excluir este bloco?'))return; await supa.from('escala_info').delete().eq('id',id); fechar(); carregar(); }
+
+function renderPessoas(){
+  document.getElementById('pessoas').innerHTML=pessoas.map(p=>`<div class="row"><span><b>${esc(p.nome)}</b>${p.setor?' · '+esc(p.setor):''} — ${p.inicio?hh(p.inicio)+'–'+hh(p.fim):'horário a definir'}${p.almoco_inicio?' · almoço '+hh(p.almoco_inicio)+'–'+hh(p.almoco_fim):''}</span><button class="btn sec sm" onclick="editPessoa('${esc(p.nome)}')">Editar</button></div>`).join('')||'<p class="desc">Ninguém cadastrado.</p>';
+}
+function editPessoa(nome){
+  const p=pessoas.find(x=>x.nome===nome)||{nome:'',setor:'',inicio:'',fim:'',almoco_inicio:'',almoco_fim:''};
+  abrir(`<h2 style="margin:0 0 12px;font-family:'Space Grotesk'">${nome?'Editar':'Adicionar'} colaborador</h2><div class="f2">
+   <div><label>Nome (igual aos lançamentos)</label><input id="pN" value="${esc(p.nome)}" ${nome?'disabled':''}></div><div><label>Setor</label><input id="pS" value="${esc(p.setor||'')}" placeholder="Balcão, WhatsApp..."></div>
+   <div><label>Entrada</label><input id="pI" type="time" value="${p.inicio||''}"></div><div><label>Saída</label><input id="pF" type="time" value="${p.fim||''}"></div>
+   <div><label>Almoço início</label><input id="pAI" type="time" value="${p.almoco_inicio||''}"></div><div><label>Almoço fim</label><input id="pAF" type="time" value="${p.almoco_fim||''}"></div></div>
+   <div style="display:flex;gap:8px"><button class="btn" onclick="salvaPessoa('${esc(nome||'')}')">Salvar</button>${nome?`<button class="btn sec" onclick="delPessoa('${esc(nome)}')">Remover</button>`:''}<button class="btn sec" onclick="fechar()">Cancelar</button></div>`);
+}
+async function salvaPessoa(nome){
+  const row={nome:nome||pN.value.trim(),setor:pS.value.trim()||null,inicio:pI.value||null,fim:pF.value||null,almoco_inicio:pAI.value||null,almoco_fim:pAF.value||null};
+  if(!row.nome){alert('Informe o nome.');return}
+  if(!nome) row.ordem=pessoas.length+1;
+  const {error}=await supa.from('escala_pessoas').upsert(row);
+  if(error){alert('Erro: '+error.message);return}
+  fechar();carregar();
+}
+async function delPessoa(nome){ if(!confirm('Remover '+nome+' da escala? Os lançamentos dele continuam no calendário.'))return; await supa.from('escala_pessoas').delete().eq('nome',nome); fechar(); carregar(); }
+init();
+</script>
+<script>(function(){var s=document.createElement("script");s.src="acessibilidade.js?t="+Date.now();document.body.appendChild(s);})();</script>
+<script>(function(){var s=document.createElement("script");s.src="hub-sidebar.js?t="+Date.now();document.body.appendChild(s);})();</script>
+</body>
+</html>

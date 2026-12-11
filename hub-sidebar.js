@@ -58,6 +58,7 @@
     { href: 'index.html', icone: 'home', label: 'Início', perm: null },
     { href: 'tarefas.html', icone: 'kanban', label: 'Quadro de Tarefas', perm: 'modulo.tarefas' },
     { href: 'calendario-interno.html', icone: 'calendario', label: 'Calendário Interno', perm: 'modulo.calendario_interno' },
+    { href: 'escala.html', icone: 'calendario', label: 'Escala da Equipe', perm: 'modulo.calendario_interno' },
     { href: 'rh.html', icone: 'pessoas', label: 'Central de RH', perm: 'modulo.rh' },
     { href: 'visitas-medicas.html', icone: 'estetoscopio', label: 'Visitas de Representantes', perm: 'modulo.visitas' },
     { href: 'cliente-fiel.html', icone: 'cartao', label: 'Cliente Fiel', perm: 'modulo.cliente_fiel' },
@@ -91,7 +92,7 @@
   const AREAS = [
     { id: 'operacao', label: 'Operação', icone: 'frasco', hrefs: ['rotulos.html','producao.html','controle-producao.html','reaproveitamento.html','formulas-complexas.html','conferencia-formulas.html','embalagens.html'] },
     { id: 'qualidade', label: 'Qualidade', icone: 'escudoCheck', hrefs: ['erros.html','inclusoes.html','meus-erros.html'] },
-    { id: 'pessoas', label: 'Pessoas', icone: 'pessoas', hrefs: ['tarefas.html','calendario-interno.html','rh.html'] },
+    { id: 'pessoas', label: 'Pessoas', icone: 'pessoas', hrefs: ['tarefas.html','calendario-interno.html','escala.html','rh.html'] },
     { id: 'comercial', label: 'Comercial e marketing', icone: 'vendas', hrefs: ['cliente-fiel.html','pedidos-live.html','laminas.html','vendas-yampi.html','email-marketing.html','instagram.html','calendario-editorial.html','visitas-medicas.html','vet-contatos.html'] },
     { id: 'gestao', label: 'Gestão', icone: 'grafico', hrefs: ['resumo-semanal.html','rastreabilidade.html','wanessia.html','admin.html','cargos.html'] },
   ];

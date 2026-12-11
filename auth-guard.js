@@ -2,7 +2,7 @@
 // Pressupõe que a variável `supa` (cliente Supabase) já foi criada antes deste script rodar.
 
 const PERMISSAO_DA_PAGINA = {
-  'calendario-editorial':'modulo.calendario_editorial','calendario-interno':'modulo.calendario_interno','chat':'modulo.chat',
+  'calendario-editorial':'modulo.calendario_editorial','calendario-interno':'modulo.calendario_interno','escala':'modulo.calendario_interno','chat':'modulo.chat',
   'cliente-fiel':'modulo.cliente_fiel','conferencia-formulas':'modulo.conferencia','controle-producao':'modulo.controle_producao',
   'email-marketing':'modulo.email_marketing','embalagens':'modulo.embalagens','erros':'modulo.erros','formulas-complexas':'modulo.formulas_complexas',
   'inclusoes':'modulo.inclusoes','instagram':'modulo.instagram','meus-erros':'modulo.meus_erros','producao':'modulo.producao',
