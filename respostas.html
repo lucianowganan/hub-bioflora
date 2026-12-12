@@ -21,6 +21,8 @@
   .btn.ok{background:var(--ok)}
   input,textarea,select{font:14px 'Maven Pro',sans-serif;padding:10px 12px;border:1.5px solid var(--line);border-radius:8px;width:100%}
   #q{font-size:16px;padding:14px 16px;margin-bottom:6px}
+  .chip{font:600 13px 'Maven Pro';padding:8px 16px;border-radius:99px;border:1px solid var(--line);background:#fff;cursor:pointer;color:var(--ink)}
+  .chip.on{background:var(--burgundy);color:#fff;border-color:var(--burgundy)}
   .hint{font-size:12px;color:var(--gray);margin:0 0 16px}
   .list{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
   .card{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
@@ -59,6 +61,7 @@
     </div>
   </header>
   <input id="q" placeholder="Digite o nome do produto (ex.: 5htp, hialurônico, colágeno)..." oninput="render()" autofocus>
+  <div id="chips" style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 6px"></div>
   <p class="hint" id="cont"></p>
   <div class="list" id="lista"></div>
 </div>
@@ -67,7 +70,13 @@
 
 <script>
 const supa = window.supabase.createClient('https://gbbjpltqmbhlfluqhrmg.supabase.co','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdiYmpwbHRxbWJobGZsdXFocm1nIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODMzNDY3ODAsImV4cCI6MjA5ODkyMjc4MH0.Gi3iw6IMyJ_6wrOG3WOcHPTW5Mo1IROTH3x_2qTyzrA');
-let papel=null, itens=[];
+let papel=null, itens=[], pasta='Produtos';
+const PASTAS=['Produtos','Atendimento','Chama Acesa','Todos'];
+function classifica(nome,texto,foto){
+  if(/^chama/i.test(nome)||/chama acesa/i.test(texto)) return 'Chama Acesa';
+  return foto?'Produtos':'Atendimento';
+}
+function setPasta(p){pasta=p;render()}
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
 const fmt=s=>esc(s).replace(/\*([^*\n]+)\*/g,'<b>$1</b>').replace(/_([^_\n]+)_/g,'<i>$1</i>');
@@ -88,8 +97,11 @@ async function carregar(){
 function render(){
   const q=norm(document.getElementById('q').value);
   const f=itens.filter(i=>!q||q.split(' ').every(w=>norm(i.nome+' '+(i.atalho||'')+' '+(i.categoria||'')+' '+i.texto).includes(w)));
-  cont.textContent=f.length+' de '+itens.length+' produtos';
-  lista.innerHTML=f.length?f.map(i=>`<div class="card" id="c${i.id}">
+  const dentro=i=>pasta==='Todos'||(i.categoria||'Atendimento')===pasta;
+  chips.innerHTML=PASTAS.map(p=>`<button class="chip ${p===pasta?'on':''}" onclick="setPasta('${p}')">${p} <span style="opacity:.7">${p==='Todos'?itens.length:itens.filter(i=>(i.categoria||'Atendimento')===p).length}</span></button>`).join('');
+  const f2=q?f:f.filter(dentro);   // buscando, procura em todas as pastas
+  cont.textContent=f2.length+' encontrados'+(q?' (em todas as pastas)':' em '+pasta);
+  lista.innerHTML=f2.length?f2.map(i=>`<div class="card" id="c${i.id}">
     <div class="ph" style="${i.foto_url?`background-image:url('${esc(i.foto_url)}')`:''}">${i.foto_url?'':'sem foto'}</div>
     <div class="bd">${i.categoria?`<span class="cat">${esc(i.categoria)}</span>`:''}<h3>${esc(i.nome)}</h3>
       <div class="tx">${fmt(i.texto)}</div><button class="more" onclick="document.getElementById('c${i.id}').classList.toggle('open')">ver tudo / recolher</button>
@@ -140,13 +152,13 @@ function editar(id){
   const i=get(id)||{nome:'',atalho:'',categoria:'',texto:'',foto_url:''};
   abrir(`<h2 style="margin:0 0 6px;font-family:'Space Grotesk'">${id?'Editar':'Novo'} produto</h2>
    <label>Nome</label><input id="eN" value="${esc(i.nome)}">
-   <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><label>Atalho (como o atendente busca)</label><input id="eA" value="${esc(i.atalho||'')}"></div><div><label>Categoria</label><input id="eC" value="${esc(i.categoria||'')}" placeholder="Emagrecimento, Pele..."></div></div>
+   <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><label>Atalho (como o atendente busca)</label><input id="eA" value="${esc(i.atalho||'')}"></div><div><label>Pasta</label><select id="eC">${PASTAS.slice(0,3).map(p=>`<option ${(i.categoria||(id?'Atendimento':'Produtos'))===p?'selected':''}>${p}</option>`).join('')}</select></div></div>
    <label>Mensagem (use *negrito* e _itálico_ como no WhatsApp)</label><textarea id="eT" rows="9">${esc(i.texto)}</textarea>
    <label>Foto</label>${i.foto_url?`<img src="${esc(i.foto_url)}" style="height:90px;border-radius:8px;display:block;margin-bottom:6px">`:''}<input id="eF" type="file" accept="image/*">
    <div style="display:flex;gap:8px;margin-top:16px"><button class="btn" onclick="salvar('${id||''}')">Salvar</button>${id?`<button class="btn sec" onclick="remover('${id}')">Excluir</button>`:''}<button class="btn sec" onclick="fechar()">Cancelar</button></div>`);
 }
 async function salvar(id){
-  const row={nome:eN.value.trim(),atalho:eA.value.trim()||null,categoria:eC.value.trim()||null,texto:eT.value,atualizado_em:new Date().toISOString()};
+  const row={nome:eN.value.trim(),atalho:eA.value.trim()||null,categoria:eC.value,texto:eT.value,atualizado_em:new Date().toISOString()};
   if(!row.nome){toast('Informe o nome');return}
   try{
     if(eF.files[0]) row.foto_url=await subirFoto(eF.files[0],row.nome);
@@ -182,7 +194,9 @@ function coletorToTalk(){
     const lines=md(row).split('\n').map(s=>s.trim());
     while(lines.length&&!lines[0]) lines.shift();
     const nome=lines.shift()||'';
-    const lixo=/^(resposta r[aá]pida|comercial|ativo|inativo|utilidade|marketing|autentica[cç][aã]o|template|texto|imagem|v[ií]deo|documento)$/i;
+    const rot=/^(marketing|utilidade|autentica[cç][aã]o|or[cç]amento|campanha|sequ[eê]ncia|atendimento)$/i;
+    const lixo=/^(resposta r[aá]pida|comercial|ativo|inativo|utilidade|marketing|autentica[cç][aã]o|template|texto|imagem|v[ií]deo|documento|campanha|sequ[eê]ncia|atendimento)$/i;
+    while(lines.length&&(!lines[0]||rot.test(lines[0]))) lines.shift();
     while(lines.length&&(!lines[lines.length-1]||lixo.test(lines[lines.length-1]))) lines.pop();
     const texto=lines.join('\n').replace(/\n{3,}/g,'\n\n').trim();
     if(nome) out[nome]={nome,texto,img};
@@ -204,7 +218,8 @@ function abrirImport(){
 async function importar(){
   let arr; try{arr=JSON.parse(iJ.value)}catch(e){iS.textContent='Texto inválido — cole exatamente o que o código copiou.';return}
   iB.disabled=true; let novos=0,atual=0,fotos=0,semFoto=0;
-  const ex=new Map(itens.map(i=>[norm(i.nome),i]));
+  const todos=(await supa.from('respostas_produtos').select('id,nome,foto_url,categoria')).data||[];
+  const ex=new Map(todos.map(i=>[norm(i.nome),i]));
   for(let k=0;k<arr.length;k++){
     const a=arr[k]; iS.textContent=`Importando ${k+1} de ${arr.length}...`;
     const old=ex.get(norm(a.nome)); let foto_url=old&&old.foto_url||null;
@@ -213,7 +228,9 @@ async function importar(){
       foto_url=await subirFoto(new File([b],'foto.'+((b.type.split('/')[1]||'jpg').replace('jpeg','jpg')),{type:b.type}),a.nome);fotos++;
     }catch(e){}}
     if(!foto_url) semFoto++;
-    const row={nome:a.nome,texto:a.texto||'',foto_url};
+    const nomeL=String(a.nome).replace(/^\*+|\*+$/g,'').trim();
+    const row={nome:nomeL,texto:a.texto||'',foto_url};
+    if(!old) row.categoria=classifica(nomeL,a.texto||'',foto_url);
     const r=old?await supa.from('respostas_produtos').update(row).eq('id',old.id):await supa.from('respostas_produtos').insert(row);
     if(!r.error){old?atual++:novos++}
   }
