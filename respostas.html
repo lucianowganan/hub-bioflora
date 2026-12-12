@@ -173,7 +173,9 @@ function coletorToTalk(){
   imgs.forEach(img=>{
     let row=img;
     while(row.parentElement&&[...row.parentElement.querySelectorAll('img')].filter(x=>imgs.includes(x)).length===1) row=row.parentElement;
-    const lines=md(row).split('\n').map(s=>s.trim());
+    const bruto=md(row);
+    if(!/resposta r[aá]pida|\bativo\b|\binativo\b/i.test(bruto)||row===document.body) return;   // só linhas da lista de modelos
+    const lines=bruto.split('\n').map(s=>s.trim());
     while(lines.length&&!lines[0]) lines.shift();
     const nome=lines.shift()||'';
     const lixo=/^(resposta r[aá]pida|comercial|ativo|inativo|utilidade|marketing|autenticação)$/i;
