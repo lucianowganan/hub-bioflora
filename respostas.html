@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Respostas Rápidas — Hub Bioflora</title>
+<link href="https://fonts.googleapis.com/css2?family=Maven+Pro:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="auth-guard.js"></script>
+<style>
+  :root{--burgundy:#8B1A3A;--tint:#F7E9EE;--ink:#2A2224;--paper:#FBF9F7;--line:#E7DFE0;--gray:#6E6266;--ok:#3F7A57}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:'Maven Pro',sans-serif}
+  .wrap{max-width:1100px;margin:0 auto;padding:36px 28px 80px}
+  header.top{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid var(--ink);padding-bottom:20px;margin-bottom:20px;flex-wrap:wrap;gap:14px}
+  h1{font-family:'Space Grotesk',sans-serif;font-size:22px;margin:0}
+  header p{margin:2px 0 0;font-size:12.5px;color:var(--gray)}
+  .btn{font:600 13px 'Maven Pro',sans-serif;padding:10px 16px;border-radius:8px;border:none;cursor:pointer;background:var(--burgundy);color:#fff;text-decoration:none;display:inline-block}
+  .btn.sec{background:#fff;color:var(--ink);border:1px solid var(--line)}
+  .btn.sm{padding:7px 11px;font-size:12px}
+  .btn.ok{background:var(--ok)}
+  input,textarea,select{font:14px 'Maven Pro',sans-serif;padding:10px 12px;border:1.5px solid var(--line);border-radius:8px;width:100%}
+  #q{font-size:16px;padding:14px 16px;margin-bottom:6px}
+  .hint{font-size:12px;color:var(--gray);margin:0 0 16px}
+  .list{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+  .card .ph{height:190px;background:#F3EEEF center/contain no-repeat;display:flex;align-items:center;justify-content:center;color:#b3a7aa;font-size:12px}
+  .card .bd{padding:14px;flex:1;display:flex;flex-direction:column;gap:8px}
+  .card h3{margin:0;font-family:'Space Grotesk',sans-serif;font-size:16px}
+  .card .cat{font-size:10.5px;font-weight:700;text-transform:uppercase;color:var(--burgundy);letter-spacing:.5px}
+  .card .tx{font-size:13px;line-height:1.45;color:#4a3f42;white-space:pre-wrap;max-height:120px;overflow:hidden;position:relative;-webkit-mask-image:linear-gradient(#000 70%,transparent)}
+  .card.open .tx{max-height:none;-webkit-mask-image:none}
+  .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto}
+  .acts .btn{flex:1;text-align:center;white-space:nowrap}
+  .more{background:none;border:0;color:var(--burgundy);font:600 12px 'Maven Pro';cursor:pointer;padding:0;text-align:left}
+  .empty{text-align:center;color:var(--gray);padding:50px 10px}
+  #toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:#2A2224;color:#fff;padding:12px 20px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:200}
+  #toast.on{opacity:1}
+  #mod{position:fixed;inset:0;background:rgba(0,0,0,.4);display:none;align-items:center;justify-content:center;z-index:90;padding:16px}
+  #mod .box{background:#fff;border-radius:14px;padding:22px;width:100%;max-width:560px;max-height:92vh;overflow:auto}
+  label{font-size:11px;font-weight:700;color:var(--gray);display:block;margin:10px 0 3px}
+  .only-chefia{display:none}.chefia .only-chefia{display:inline-block}
+  pre{background:#2A2224;color:#eee;padding:12px;border-radius:8px;font-size:11px;max-height:160px;overflow:auto;white-space:pre-wrap;word-break:break-all}
+  @media(max-width:720px){.wrap{padding:18px 14px 80px}.list{grid-template-columns:1fr}}
+</style>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<script>document.write('<link rel="stylesheet" href="hub-tema.css?t='+Date.now()+'">');</script>
+</head>
+<body>
+<div class="wrap" id="app">
+  <header class="top">
+    <div><h1>Respostas Rápidas</h1><p>Produtos com foto e descrição prontas — copie e cole na conversa</p></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn only-chefia" onclick="editar()">+ Novo produto</button>
+      <button class="btn sec only-chefia" onclick="abrirImport()">Importar do ToTalk</button>
+      <button class="btn sec only-chefia" onclick="abrirFotos()">Fotos em massa</button>
+      <a href="index.html" class="btn sec">← Hub</a>
+    </div>
+  </header>
+  <input id="q" placeholder="Digite o nome do produto (ex.: 5htp, hialurônico, colágeno)..." oninput="render()" autofocus>
+  <p class="hint" id="cont"></p>
+  <div class="list" id="lista"></div>
+</div>
+<div id="toast"></div>
+<div id="mod"><div class="box" id="box"></div></div>
+
+<script>
+const supa = window.supabase.createClient('https://gbbjpltqmbhlfluqhrmg.supabase.co','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdiYmpwbHRxbWJobGZsdXFocm1nIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODMzNDY3ODAsImV4cCI6MjA5ODkyMjc4MH0.Gi3iw6IMyJ_6wrOG3WOcHPTW5Mo1IROTH3x_2qTyzrA');
+let papel=null, itens=[];
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+const fmt=s=>esc(s).replace(/\*([^*\n]+)\*/g,'<b>$1</b>').replace(/_([^_\n]+)_/g,'<i>$1</i>');
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2200)}
+const abrir=h=>{box.innerHTML=h;mod.style.display='flex'}, fechar=()=>mod.style.display='none';
+mod.addEventListener('click',e=>{if(e.target===mod)fechar()});
+
+async function init(){
+  const r=await requireRole(['chefia','atendente','recepcao','gestao']);
+  papel=r.papel; if(papel==='chefia') app.classList.add('chefia');
+  await carregar();
+}
+async function carregar(){
+  const {data,error}=await supa.from('respostas_produtos').select('*').eq('ativo',true).order('nome');
+  if(error){lista.innerHTML='<div class="empty">Não foi possível carregar: '+esc(error.message)+'</div>';return}
+  itens=data||[]; render();
+}
+function render(){
+  const q=norm(document.getElementById('q').value);
+  const f=itens.filter(i=>!q||q.split(' ').every(w=>norm(i.nome+' '+(i.atalho||'')+' '+(i.categoria||'')+' '+i.texto).includes(w)));
+  cont.textContent=f.length+' de '+itens.length+' produtos';
+  lista.innerHTML=f.length?f.map(i=>`<div class="card" id="c${i.id}">
+    <div class="ph" style="${i.foto_url?`background-image:url('${esc(i.foto_url)}')`:''}">${i.foto_url?'':'sem foto'}</div>
+    <div class="bd">${i.categoria?`<span class="cat">${esc(i.categoria)}</span>`:''}<h3>${esc(i.nome)}</h3>
+      <div class="tx">${fmt(i.texto)}</div><button class="more" onclick="document.getElementById('c${i.id}').classList.toggle('open')">ver tudo / recolher</button>
+      <div class="acts">
+        <button class="btn sm" onclick="copiarTexto('${i.id}')">Copiar mensagem</button>
+        ${i.foto_url?`<button class="btn sm" onclick="copiarFoto('${i.id}')">Copiar foto</button>
+        <button class="btn sm ok" onclick="copiarTudo('${i.id}')">Foto + mensagem</button>
+        <button class="btn sm sec" onclick="baixarFoto('${i.id}')">Baixar foto</button>`:''}
+        <button class="btn sm sec only-chefia" onclick="editar('${i.id}')">Editar</button>
+      </div></div></div>`).join(''):'<div class="empty">Nenhum produto encontrado.</div>';
+}
+const get=id=>itens.find(x=>x.id===id);
+
+async function fotoPng(url){
+  const blob=await (await fetch(url,{cache:'force-cache'})).blob();
+  if(blob.type==='image/png') return blob;
+  const bmp=await createImageBitmap(blob), c=document.createElement('canvas');
+  c.width=bmp.width;c.height=bmp.height;c.getContext('2d').drawImage(bmp,0,0);
+  return await new Promise(r=>c.toBlob(r,'image/png'));
+}
+async function copiarTexto(id){
+  try{await navigator.clipboard.writeText(get(id).texto);toast('Mensagem copiada ✓')}catch(e){toast('Não consegui copiar')}
+}
+async function copiarFoto(id){
+  try{await navigator.clipboard.write([new ClipboardItem({'image/png':fotoPng(get(id).foto_url)})]);toast('Foto copiada ✓')}catch(e){toast('Não consegui copiar a foto — use "Baixar foto"')}
+}
+async function copiarTudo(id){
+  const i=get(id);
+  try{await navigator.clipboard.write([new ClipboardItem({'image/png':fotoPng(i.foto_url),'text/plain':new Blob([i.texto],{type:'text/plain'})})]);toast('Foto + mensagem copiadas ✓ — cole na conversa')}
+  catch(e){toast('Seu navegador não aceitou — copie a foto e a mensagem separadas')}
+}
+async function baixarFoto(id){
+  const i=get(id);
+  try{const b=await (await fetch(i.foto_url)).blob(),a=document.createElement('a');
+    a.href=URL.createObjectURL(b);a.download=norm(i.nome).replace(/ /g,'-')+'.'+(b.type.split('/')[1]||'jpg').replace('jpeg','jpg');a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+  catch(e){window.open(i.foto_url,'_blank')}
+}
+
+/* ---------- Chefia: cadastro ---------- */
+async function subirFoto(file,nome){
+  const ext=(file.name.split('.').pop()||'jpg').toLowerCase();
+  const path=`${norm(nome).replace(/ /g,'-')||'produto'}-${Date.now()}.${ext}`;
+  const {error}=await supa.storage.from('respostas').upload(path,file,{contentType:file.type||'image/jpeg',upsert:true});
+  if(error) throw error;
+  return supa.storage.from('respostas').getPublicUrl(path).data.publicUrl;
+}
+function editar(id){
+  const i=get(id)||{nome:'',atalho:'',categoria:'',texto:'',foto_url:''};
+  abrir(`<h2 style="margin:0 0 6px;font-family:'Space Grotesk'">${id?'Editar':'Novo'} produto</h2>
+   <label>Nome</label><input id="eN" value="${esc(i.nome)}">
+   <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><label>Atalho (como o atendente busca)</label><input id="eA" value="${esc(i.atalho||'')}"></div><div><label>Categoria</label><input id="eC" value="${esc(i.categoria||'')}" placeholder="Emagrecimento, Pele..."></div></div>
+   <label>Mensagem (use *negrito* e _itálico_ como no WhatsApp)</label><textarea id="eT" rows="9">${esc(i.texto)}</textarea>
+   <label>Foto</label>${i.foto_url?`<img src="${esc(i.foto_url)}" style="height:90px;border-radius:8px;display:block;margin-bottom:6px">`:''}<input id="eF" type="file" accept="image/*">
+   <div style="display:flex;gap:8px;margin-top:16px"><button class="btn" onclick="salvar('${id||''}')">Salvar</button>${id?`<button class="btn sec" onclick="remover('${id}')">Excluir</button>`:''}<button class="btn sec" onclick="fechar()">Cancelar</button></div>`);
+}
+async function salvar(id){
+  const row={nome:eN.value.trim(),atalho:eA.value.trim()||null,categoria:eC.value.trim()||null,texto:eT.value,atualizado_em:new Date().toISOString()};
+  if(!row.nome){toast('Informe o nome');return}
+  try{
+    if(eF.files[0]) row.foto_url=await subirFoto(eF.files[0],row.nome);
+    const r=id?await supa.from('respostas_produtos').update(row).eq('id',id):await supa.from('respostas_produtos').insert(row);
+    if(r.error) throw r.error;
+    fechar();toast('Salvo ✓');carregar();
+  }catch(e){toast('Erro: '+(e.message||e))}
+}
+async function remover(id){
+  if(!confirm('Excluir este produto?'))return;
+  await supa.from('respostas_produtos').delete().eq('id',id);fechar();carregar();
+}
+
+/* ---------- Importar do ToTalk (coletor roda no console do ToTalk) ---------- */
+function coletorToTalk(){
+  const out=window.__tt=window.__tt||{};
+  const md=el=>{const c=el.cloneNode(true);
+    c.querySelectorAll('b,strong').forEach(n=>n.replaceWith('*'+n.textContent+'*'));
+    c.querySelectorAll('i,em').forEach(n=>n.replaceWith('_'+n.textContent+'_'));
+    c.querySelectorAll('br').forEach(n=>n.replaceWith('\n'));
+    c.querySelectorAll('p,div,li').forEach(n=>n.append('\n'));
+    return c.textContent.replace(/\n{3,}/g,'\n\n');};
+  const imgs=[...document.images].filter(i=>i.getBoundingClientRect().width<=90&&i.getBoundingClientRect().top>150);
+  imgs.forEach(img=>{
+    let row=img;
+    while(row.parentElement&&[...row.parentElement.querySelectorAll('img')].filter(x=>imgs.includes(x)).length===1) row=row.parentElement;
+    const lines=md(row).split('\n').map(s=>s.trim());
+    while(lines.length&&!lines[0]) lines.shift();
+    const nome=lines.shift()||'';
+    const lixo=/^(resposta r[aá]pida|comercial|ativo|inativo|utilidade|marketing|autenticação)$/i;
+    while(lines.length&&(!lines[lines.length-1]||lixo.test(lines[lines.length-1]))) lines.pop();
+    const texto=lines.filter(l=>!lixo.test(l)).join('\n').replace(/\n{3,}/g,'\n\n').trim();
+    if(nome) out[nome]={nome,texto,img:img.src};
+  });
+  const json=JSON.stringify(Object.values(out));
+  try{copy(json)}catch(e){}
+  console.log('Coletados até agora: '+Object.keys(out).length+' (já copiado para a área de transferência)');
+  return Object.keys(out).length;
+}
+function abrirImport(){
+  abrir(`<h2 style="margin:0 0 6px;font-family:'Space Grotesk'">Importar do ToTalk</h2>
+  <p class="hint" style="margin:0 0 8px"><b>1.</b> No ToTalk, abra <i>Modelos de mensagem</i> e aperte F12 (aba Console).<br><b>2.</b> Cole o código abaixo e dê Enter. Repita em cada página da lista (1-50, 51-100...) — ele acumula e copia tudo.<br><b>3.</b> Volte aqui, cole o resultado na caixa e clique em Importar.</p>
+  <button class="btn sec sm" onclick="navigator.clipboard.writeText('('+coletorToTalk.toString()+')()').then(()=>toast('Código copiado ✓'))">Copiar o código</button>
+  <label>Cole aqui o resultado</label><textarea id="iJ" rows="6" placeholder='[{"nome":"5htp","texto":"...","img":"..."}]'></textarea>
+  <p class="hint" id="iS" style="margin-top:8px"></p>
+  <div style="display:flex;gap:8px"><button class="btn" id="iB" onclick="importar()">Importar</button><button class="btn sec" onclick="fechar()">Fechar</button></div>`);
+}
+async function importar(){
+  let arr; try{arr=JSON.parse(iJ.value)}catch(e){iS.textContent='Texto inválido — cole exatamente o que o código copiou.';return}
+  iB.disabled=true; let novos=0,atual=0,fotos=0,semFoto=0;
+  const ex=new Map(itens.map(i=>[norm(i.nome),i]));
+  for(let k=0;k<arr.length;k++){
+    const a=arr[k]; iS.textContent=`Importando ${k+1} de ${arr.length}...`;
+    const old=ex.get(norm(a.nome)); let foto_url=old&&old.foto_url||null;
+    if(!foto_url&&a.img){try{
+      const b=await (await fetch(a.img)).blob();
+      foto_url=await subirFoto(new File([b],'foto.'+((b.type.split('/')[1]||'jpg').replace('jpeg','jpg')),{type:b.type}),a.nome);fotos++;
+    }catch(e){}}
+    if(!foto_url) semFoto++;
+    const row={nome:a.nome,texto:a.texto||'',foto_url};
+    const r=old?await supa.from('respostas_produtos').update(row).eq('id',old.id):await supa.from('respostas_produtos').insert(row);
+    if(!r.error){old?atual++:novos++}
+  }
+  iS.innerHTML=`Pronto: ${novos} novos, ${atual} atualizados, ${fotos} fotos baixadas. <b>${semFoto} sem foto</b>${semFoto?' — use "Fotos em massa" para anexar pelo nome do arquivo.':'.'}`;
+  iB.disabled=false; carregar();
+}
+
+/* ---------- Fotos em massa: casa o nome do arquivo com o nome do produto ---------- */
+function abrirFotos(){
+  abrir(`<h2 style="margin:0 0 6px;font-family:'Space Grotesk'">Fotos em massa</h2>
+  <p class="hint" style="margin:0 0 8px">Selecione várias fotos de uma vez (pode ser a pasta inteira). O sistema liga cada foto ao produto pelo nome do arquivo (ex.: <i>5htp.png</i> → 5htp). Fotos que não acharem produto aparecem na lista para você conferir.</p>
+  <input id="mF" type="file" accept="image/*" multiple>
+  <label><input type="checkbox" id="mSub" style="width:auto"> Substituir fotos que o produto já tem</label>
+  <p class="hint" id="mS" style="margin-top:8px"></p>
+  <div style="display:flex;gap:8px"><button class="btn" id="mB" onclick="fotosEmMassa()">Enviar</button><button class="btn sec" onclick="fechar()">Fechar</button></div>`);
+}
+function casa(arq,prod){
+  const a=norm(arq.replace(/\.[^.]+$/,'')), n=norm(prod.nome), t=norm(prod.atalho||'');
+  return a===n||(t&&a===t)||a.includes(n)||n.includes(a);
+}
+async function fotosEmMassa(){
+  const fs=[...mF.files]; if(!fs.length){mS.textContent='Escolha as fotos.';return}
+  mB.disabled=true; let ok=0; const sem=[],ja=[];
+  for(let k=0;k<fs.length;k++){
+    const f=fs[k]; mS.textContent=`Enviando ${k+1} de ${fs.length}...`;
+    const p=itens.find(i=>casa(f.name,i)&&(mSub.checked||!i.foto_url));
+    if(!p){ (itens.some(i=>casa(f.name,i))?ja:sem).push(f.name); continue }
+    try{p.foto_url=await subirFoto(f,p.nome);await supa.from('respostas_produtos').update({foto_url:p.foto_url}).eq('id',p.id);ok++}catch(e){sem.push(f.name)}
+  }
+  mS.innerHTML=`${ok} fotos ligadas.`+(ja.length?`<br>Já tinham foto (marque "substituir"): ${ja.map(esc).join(', ')}`:'')+(sem.length?`<br><b>Sem produto correspondente:</b> ${sem.map(esc).join(', ')}`:'');
+  mB.disabled=false; carregar();
+}
+init();
+</script>
+<script>(function(){var s=document.createElement("script");s.src="acessibilidade.js?t="+Date.now();document.body.appendChild(s);})();</script>
+<script>(function(){var s=document.createElement("script");s.src="hub-sidebar.js?t="+Date.now();document.body.appendChild(s);})();</script>
+</body>
+</html>
