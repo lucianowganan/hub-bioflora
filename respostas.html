@@ -111,6 +111,7 @@ function render(){
         <button class="btn sm ok" onclick="copiarTudo('${i.id}')">Foto + mensagem</button>
         <button class="btn sm sec" onclick="baixarFoto('${i.id}')">Baixar foto</button>`:''}
         <button class="btn sm sec only-chefia" onclick="editar('${i.id}')">Editar</button>
+        ${i.foto_url?`<button class="btn sm sec only-chefia" onclick="tirarFoto('${i.id}')">Remover foto</button>`:''}
       </div></div></div>`).join(''):'<div class="empty">Nenhum produto encontrado.</div>';
 }
 const get=id=>itens.find(x=>x.id===id);
@@ -155,7 +156,7 @@ function editar(id){
    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><label>Atalho (como o atendente busca)</label><input id="eA" value="${esc(i.atalho||'')}"></div><div><label>Pasta</label><select id="eC">${PASTAS.slice(0,3).map(p=>`<option ${(i.categoria||(id?'Atendimento':'Produtos'))===p?'selected':''}>${p}</option>`).join('')}</select></div></div>
    <label>Mensagem (use *negrito* e _itálico_ como no WhatsApp)</label><textarea id="eT" rows="9">${esc(i.texto)}</textarea>
    <label>Foto</label>${i.foto_url?`<img src="${esc(i.foto_url)}" style="height:90px;border-radius:8px;display:block;margin-bottom:6px">`:''}<input id="eF" type="file" accept="image/*">
-   <div style="display:flex;gap:8px;margin-top:16px"><button class="btn" onclick="salvar('${id||''}')">Salvar</button>${id?`<button class="btn sec" onclick="remover('${id}')">Excluir</button>`:''}<button class="btn sec" onclick="fechar()">Cancelar</button></div>`);
+   <div style="display:flex;gap:8px;margin-top:16px"><button class="btn" onclick="salvar('${id||''}')">Salvar</button>${id&&i.foto_url?`<button class="btn sec" onclick="tirarFoto('${id}',true)">Remover foto</button>`:''}${id?`<button class="btn sec" onclick="remover('${id}')">Excluir produto</button>`:''}<button class="btn sec" onclick="fechar()">Cancelar</button></div>`);
 }
 async function salvar(id){
   const row={nome:eN.value.trim(),atalho:eA.value.trim()||null,categoria:eC.value,texto:eT.value,atualizado_em:new Date().toISOString()};
@@ -166,6 +167,13 @@ async function salvar(id){
     if(r.error) throw r.error;
     fechar();toast('Salvo ✓');carregar();
   }catch(e){toast('Erro: '+(e.message||e))}
+}
+async function tirarFoto(id,doModal){
+  const i=get(id); if(!i||!confirm('Remover a foto de "'+i.nome+'"? O produto e a mensagem continuam.'))return;
+  const {error}=await supa.from('respostas_produtos').update({foto_url:null}).eq('id',id);
+  if(error){toast('Erro: '+error.message);return}
+  try{const caminho=decodeURIComponent((i.foto_url.split('/respostas/')[1]||'').split('?')[0]); if(caminho) await supa.storage.from('respostas').remove([caminho]);}catch(e){}
+  if(doModal) fechar(); toast('Foto removida ✓'); carregar();
 }
 async function remover(id){
   if(!confirm('Excluir este produto?'))return;
@@ -247,16 +255,23 @@ function abrirFotos(){
   <p class="hint" id="mS" style="margin-top:8px"></p>
   <div style="display:flex;gap:8px"><button class="btn" id="mB" onclick="fotosEmMassa()">Enviar</button><button class="btn sec" onclick="fechar()">Fechar</button></div>`);
 }
-function casa(arq,prod){
-  const a=norm(arq.replace(/\.[^.]+$/,'')), n=norm(prod.nome), t=norm(prod.atalho||'');
-  return a===n||(t&&a===t)||a.includes(n)||n.includes(a);
+function pontua(arq,prod){   // 0 = não casa; maior = melhor (nome completo do produto dentro do nome do arquivo)
+  if((prod.categoria||'Atendimento')!=='Produtos') return 0;
+  const a=' '+norm(arq.replace(/\.[^.]+$/,''))+' ', n=norm(prod.nome), t=norm(prod.atalho||'');
+  if(a.trim()===n||(t&&a.trim()===t)) return 1000+n.length;
+  if(n.length>=4&&a.includes(' '+n+' ')) return n.length;
+  return 0;
 }
+function melhorProduto(arq,soSemFoto){
+  let m=null,b=0; for(const p of itens){ if(soSemFoto&&p.foto_url) continue; const v=pontua(arq,p); if(v>b){b=v;m=p} } return m;
+}
+const casa=(arq,prod)=>pontua(arq,prod)>0;
 async function fotosEmMassa(){
   const fs=[...mF.files]; if(!fs.length){mS.textContent='Escolha as fotos.';return}
   mB.disabled=true; let ok=0; const sem=[],ja=[];
   for(let k=0;k<fs.length;k++){
     const f=fs[k]; mS.textContent=`Enviando ${k+1} de ${fs.length}...`;
-    const p=itens.find(i=>casa(f.name,i)&&(mSub.checked||!i.foto_url));
+    const p=melhorProduto(f.name,!mSub.checked);
     if(!p){ (itens.some(i=>casa(f.name,i))?ja:sem).push(f.name); continue }
     try{p.foto_url=await subirFoto(f,p.nome);await supa.from('respostas_produtos').update({foto_url:p.foto_url}).eq('id',p.id);ok++}catch(e){sem.push(f.name)}
   }
