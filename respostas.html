@@ -169,20 +169,25 @@ function coletorToTalk(){
     c.querySelectorAll('br').forEach(n=>n.replaceWith('\n'));
     c.querySelectorAll('p,div,li').forEach(n=>n.append('\n'));
     return c.textContent.replace(/\n{3,}/g,'\n\n');};
-  const imgs=[...document.images].filter(i=>i.getBoundingClientRect().width<=90&&i.getBoundingClientRect().top>150);
-  imgs.forEach(img=>{
-    let row=img;
-    while(row.parentElement&&[...row.parentElement.querySelectorAll('img')].filter(x=>imgs.includes(x)).length===1) row=row.parentElement;
-    const bruto=md(row);
-    if(!/resposta r[aá]pida|\bativo\b|\binativo\b/i.test(bruto)||row===document.body) return;   // só linhas da lista de modelos
-    const lines=bruto.split('\n').map(s=>s.trim());
+  const ehStatus=e=>e.children.length===0&&/^(ativo|inativo)$/i.test(e.textContent.trim());
+  const cels=[...document.querySelectorAll('*')].filter(ehStatus);
+  let linhas=0;
+  cels.forEach(c=>{
+    let row=c;
+    while(row.parentElement&&[...row.parentElement.querySelectorAll('*')].filter(ehStatus).length===1) row=row.parentElement;
+    linhas++;
+    let img=(row.querySelector('img')||{}).src||'';
+    if(!img){const el=[...row.querySelectorAll('*')].find(e=>/url\(/.test(getComputedStyle(e).backgroundImage));
+      if(el) img=(getComputedStyle(el).backgroundImage.match(/url\(["']?(.*?)["']?\)/)||[])[1]||'';}
+    const lines=md(row).split('\n').map(s=>s.trim());
     while(lines.length&&!lines[0]) lines.shift();
     const nome=lines.shift()||'';
-    const lixo=/^(resposta r[aá]pida|comercial|ativo|inativo|utilidade|marketing|autenticação)$/i;
+    const lixo=/^(resposta r[aá]pida|comercial|ativo|inativo|utilidade|marketing|autentica[cç][aã]o|template|texto|imagem|v[ií]deo|documento)$/i;
     while(lines.length&&(!lines[lines.length-1]||lixo.test(lines[lines.length-1]))) lines.pop();
-    const texto=lines.filter(l=>!lixo.test(l)).join('\n').replace(/\n{3,}/g,'\n\n').trim();
-    if(nome) out[nome]={nome,texto,img:img.src};
+    const texto=lines.join('\n').replace(/\n{3,}/g,'\n\n').trim();
+    if(nome) out[nome]={nome,texto,img};
   });
+  console.log('Linhas encontradas nesta página: '+linhas);
   const json=JSON.stringify(Object.values(out));
   try{copy(json)}catch(e){}
   console.log('Coletados até agora: '+Object.keys(out).length+' (já copiado para a área de transferência)');
