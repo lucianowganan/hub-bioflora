@@ -226,7 +226,7 @@ function abrirFotos(){
   abrir(`<h2 style="margin:0 0 6px;font-family:'Space Grotesk'">Fotos em massa</h2>
   <p class="hint" style="margin:0 0 8px">Selecione várias fotos de uma vez (pode ser a pasta inteira). O sistema liga cada foto ao produto pelo nome do arquivo (ex.: <i>5htp.png</i> → 5htp). Fotos que não acharem produto aparecem na lista para você conferir.</p>
   <input id="mF" type="file" accept="image/*" multiple>
-  <label><input type="checkbox" id="mSub" style="width:auto"> Substituir fotos que o produto já tem</label>
+  <label><input type="checkbox" id="mSub" style="width:auto" checked> Substituir as fotos que já estão cadastradas (miniaturas cortadas do ToTalk)</label>
   <p class="hint" id="mS" style="margin-top:8px"></p>
   <div style="display:flex;gap:8px"><button class="btn" id="mB" onclick="fotosEmMassa()">Enviar</button><button class="btn sec" onclick="fechar()">Fechar</button></div>`);
 }
