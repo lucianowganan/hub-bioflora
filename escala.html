@@ -23,9 +23,12 @@
   .panel h2{font-family:'Space Grotesk',sans-serif;font-size:16px;margin:0 0 4px}
   .desc{font-size:12.5px;color:var(--gray);margin:0 0 14px}
   .bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
-  .bar h3{font-family:'Space Grotesk',sans-serif;font-size:16px;margin:0;text-transform:capitalize;flex:1}
+  .bar h3{font-family:'Space Grotesk',sans-serif;font-size:16px;margin:0;flex:1}
   select,input,textarea{font:13px 'Maven Pro',sans-serif;padding:8px 10px;border:1.5px solid var(--line);border-radius:7px;width:100%}
-  .bar select{width:auto}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+  .chip{font:600 13px 'Maven Pro';padding:8px 16px;border-radius:99px;border:1px solid var(--line);background:#fff;cursor:pointer;color:var(--ink)}
+  .chip.on{background:var(--burgundy);color:#fff;border-color:var(--burgundy)}
+  .chip.add{border-style:dashed;color:var(--burgundy)}
   .grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
   .wd{text-align:center;font-size:10px;font-weight:700;color:var(--gray);text-transform:uppercase;padding:4px 0 8px}
   .day{min-height:86px;border:1px solid var(--line);border-radius:8px;padding:5px 6px;background:#fff;cursor:pointer;overflow:hidden}
@@ -37,19 +40,34 @@
   .tag.ferias,.tag.afastado{background:#B4472F}.tag.trabalho{background:var(--ok)}
   .leg{display:flex;gap:14px;flex-wrap:wrap;font-size:11.5px;color:var(--gray);margin-top:12px}
   .leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
-  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:14px}
-  .card{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--paper)}
-  .card small{display:block;font-size:11px;color:var(--gray);font-weight:700;text-transform:uppercase;margin-bottom:4px}
-  .card b{font-family:'Space Grotesk',sans-serif;font-size:18px}
+  /* semanas por colaborador */
+  .sem{border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px;background:#fff}
+  .sem.atual{border:1.5px solid var(--burgundy)}
+  .sem-h{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+  .sem-h b{font-family:'Space Grotesk',sans-serif;font-size:14px}
+  .sem-h small{color:var(--gray);font-size:12px;margin-left:8px}
+  .sc{min-height:84px;border-radius:9px;padding:7px 8px;border:1px solid var(--line);background:#fff;font-size:12px;display:flex;flex-direction:column;gap:3px}
+  .sc .d{font-size:10.5px;font-weight:700;color:var(--gray);text-transform:uppercase}
+  .sc .h{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:14px;line-height:1.15}
+  .sc .a{font-size:10.5px;color:var(--gray)}
+  .sc.t{background:var(--ok-t);border-color:#cfe5d7}
+  .sc.f{background:var(--folga-t);border-color:#efd9a8}.sc.f .h{color:#7a5a10}
+  .sc.x{background:var(--fech-t)}.sc.x .h{color:var(--fech)}
+  .sc.v{background:#FBEBE6;border-color:#f0c9bd}.sc.v .h{color:#B4472F}
+  .sc.n{border-style:dashed;color:#9a8f92;background:var(--paper)}.sc.n .h{font-weight:500;font-size:12px;color:#9a8f92}
   .info{padding:12px 0;border-bottom:1px solid var(--line)}.info:last-child{border:0}
   .info h4{margin:0 0 4px;font-size:14px}.info p{margin:0;font-size:13px;line-height:1.5;white-space:pre-wrap;color:#4a3f42}
   .row{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
   #mod{position:fixed;inset:0;background:rgba(0,0,0,.4);display:none;align-items:center;justify-content:center;z-index:80;padding:16px}
-  #mod .box{background:#fff;border-radius:14px;padding:22px;width:100%;max-width:460px;max-height:90vh;overflow:auto}
+  #mod .box{background:#fff;border-radius:14px;padding:22px;width:100%;max-width:640px;max-height:92vh;overflow:auto}
   .f2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+  .ed{display:grid;grid-template-columns:84px 112px repeat(4,1fr);gap:6px;align-items:center;margin-bottom:6px}
+  .ed small{font-size:10px;font-weight:700;color:var(--gray);text-transform:uppercase}
+  .ed .dn{font-size:12.5px;font-weight:700}
   label{font-size:11px;font-weight:700;color:var(--gray);display:block;margin-bottom:3px}
-  .only-chefia{display:none}.chefia .only-chefia{display:block}
-  @media(max-width:720px){.wrap{padding:18px 14px 80px}.day{min-height:60px;padding:3px}.tag{font-size:9px;padding:0 3px}input,select,textarea{font-size:16px}.f2{grid-template-columns:1fr}}
+  .only-chefia{display:none}.chefia .only-chefia{display:inline-block}.chefia div.only-chefia,.chefia p.only-chefia{display:block}
+  @media(max-width:720px){.wrap{padding:18px 14px 80px}.day{min-height:60px;padding:3px}.tag{font-size:9px;padding:0 3px}input,select,textarea{font-size:16px}.f2{grid-template-columns:1fr}
+    .sg{overflow-x:auto}.sg .grid{min-width:640px}.ed{grid-template-columns:60px 1fr 1fr;}.ed .only-h{display:none}}
 </style>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="manifest" href="manifest.webmanifest">
@@ -58,22 +76,20 @@
 <body>
 <div class="wrap" id="app">
   <header class="top">
-    <div><h1>Escala da Equipe</h1><p>Folgas, horários e dias de funcionamento — escala 5x2</p></div>
+    <div><h1>Escala da Equipe</h1><p>Uma escala por colaborador e por semana — folgas e horários podem mudar a cada semana</p></div>
     <div style="display:flex;gap:10px"><a href="calendario-interno.html" class="btn sec">← Calendário Interno</a><a href="index.html" class="btn sec">Hub</a></div>
   </header>
+
+  <div class="chips" id="chips"></div>
 
   <div class="panel">
     <div class="bar">
       <h3 id="mesLabel"></h3>
-      <select id="selPessoa" onchange="render()"><option value="">Equipe toda</option></select>
       <button class="btn sec sm" onclick="mes(-1)">← Anterior</button>
       <button class="btn sec sm" onclick="hoje()">Hoje</button>
       <button class="btn sec sm" onclick="mes(1)">Próximo →</button>
     </div>
-    <div id="indiv"></div>
-    <div class="grid" id="grid"></div>
-    <div class="leg"><span><i style="background:var(--folga)"></i>Folga</span><span><i style="background:var(--meio)"></i>Meio período</span><span><i style="background:var(--fech)"></i>Fechado</span><span><i style="background:#B4472F"></i>Férias / afastado</span></div>
-    <p class="desc only-chefia" style="margin:12px 0 0">Chefia: clique em um dia para lançar ou remover folgas, fechamentos e horários.</p>
+    <div id="corpo"></div>
   </div>
 
   <div class="panel">
@@ -81,23 +97,25 @@
       <button class="btn sm only-chefia" onclick="editInfo()">+ Novo bloco</button></div>
     <div id="infos"></div>
   </div>
-
-  <div class="panel only-chefia">
-    <div style="display:flex;justify-content:space-between;align-items:center"><div><h2>Colaboradores da escala</h2><p class="desc">Horário padrão de cada pessoa (aparece na visão individual)</p></div>
-      <button class="btn sm" onclick="editPessoa()">+ Adicionar</button></div>
-    <div id="pessoas"></div>
-  </div>
 </div>
 <div id="mod"><div class="box" id="modBox"></div></div>
 
 <script>
 const supa = window.supabase.createClient('https://gbbjpltqmbhlfluqhrmg.supabase.co','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdiYmpwbHRxbWJobGZsdXFocm1nIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODMzNDY3ODAsImV4cCI6MjA5ODkyMjc4MH0.Gi3iw6IMyJ_6wrOG3WOcHPTW5Mo1IROTH3x_2qTyzrA');
-const TIPOS={folga:'Folga',fechado:'Fechado',meio:'Meio período',ferias:'Férias',afastado:'Afastado',trabalho:'Horário especial'};
-let papel=null,cur=new Date(2026,11,1),dias=[],pessoas=[],infos=[];
+const TIPOS={trabalho:'Trabalho',folga:'Folga',fechado:'Fechado',meio:'Meio período',ferias:'Férias',afastado:'Afastado'};
+const DIAS=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'];
+let papel=null,cur=new Date(2026,11,1),dias=[],pessoas=[],infos=[],vis='geral';
 const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const key=(y,m,d)=>`${y}-${pad(m+1)}-${pad(d)}`;
-const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const parse=s=>new Date(s+'T00:00:00');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const hh=t=>t?t.replace(':','h').replace(/h00$/,'h'):'';
+const segunda=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
+const addDias=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const min=t=>{if(!t)return null;const[a,b]=t.split(':').map(Number);return a*60+b};
+const fmtMin=m=>`${Math.floor(m/60)}h${m%60?pad(m%60):''}`;
+const horasDia=r=>{if(!r||r.tipo!=='trabalho'||!r.inicio||!r.fim)return 0;let m=min(r.fim)-min(r.inicio);if(r.almoco_inicio&&r.almoco_fim)m-=min(r.almoco_fim)-min(r.almoco_inicio);return Math.max(m,0)};
 
 async function init(){
   const r=await requireRole(['chefia','rh','gestao','laboratorio','recepcao','conferencia','atendente','cpd']);
@@ -106,66 +124,64 @@ async function init(){
   await carregar();
 }
 async function carregar(){
-  const ini=key(cur.getFullYear(),cur.getMonth(),1), fim=key(cur.getFullYear(),cur.getMonth(),new Date(cur.getFullYear(),cur.getMonth()+1,0).getDate());
+  const y=cur.getFullYear(),m=cur.getMonth();
+  const ini=ymd(segunda(new Date(y,m,1))), fim=ymd(addDias(segunda(new Date(y,m+1,0)),6));
   const [a,b,c]=await Promise.all([
     supa.from('escala_dias').select('*').gte('data',ini).lte('data',fim).order('data'),
     supa.from('escala_pessoas').select('*').order('ordem').order('nome'),
     supa.from('escala_info').select('*').order('ordem')]);
   dias=a.data||[]; pessoas=b.data||[]; infos=c.data||[];
-  const sel=document.getElementById('selPessoa'), v=sel.value;
-  sel.innerHTML='<option value="">Equipe toda</option>'+pessoas.map(p=>`<option ${p.nome===v?'selected':''}>${esc(p.nome)}</option>`).join('');
-  render(); renderInfos(); renderPessoas();
+  if(vis!=='geral'&&!pessoas.some(p=>p.nome===vis)) vis='geral';
+  render(); renderInfos();
 }
 function mes(d){cur=new Date(cur.getFullYear(),cur.getMonth()+d,1);carregar()}
 function hoje(){const t=new Date();cur=new Date(t.getFullYear(),t.getMonth(),1);carregar()}
+function ver(v){vis=v;render()}
 
 function render(){
-  const y=cur.getFullYear(),m=cur.getMonth(),p=document.getElementById('selPessoa').value;
-  document.getElementById('mesLabel').textContent=cur.toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
-  const pes=pessoas.find(x=>x.nome===p);
-  document.getElementById('indiv').innerHTML=pes?`<div class="cards">
-    <div class="card"><small>${esc(pes.setor||'Colaborador')}</small><b>${esc(pes.nome)}</b></div>
-    <div class="card"><small>Horário</small><b>${pes.inicio?hh(pes.inicio)+' – '+hh(pes.fim):'a definir'}</b></div>
-    <div class="card"><small>Almoço</small><b>${pes.almoco_inicio?hh(pes.almoco_inicio)+' – '+hh(pes.almoco_fim):'a definir'}</b></div>
-    <div class="card"><small>Folgas no mês</small><b>${dias.filter(d=>d.pessoa===p&&d.tipo==='folga').map(d=>d.data.slice(8)+'/'+d.data.slice(5,7)).join(', ')||'—'}</b></div></div>`:'';
-  const wd=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'];
-  let h=wd.map(d=>`<div class="wd">${d}</div>`).join('');
-  const off=(new Date(y,m,1).getDay()+6)%7, tot=new Date(y,m+1,0).getDate(), hj=new Date();
+  {const t=cur.toLocaleDateString('pt-BR',{month:'long',year:'numeric'});document.getElementById('mesLabel').textContent=t.charAt(0).toUpperCase()+t.slice(1);}
+  document.getElementById('chips').innerHTML=
+    `<button class="chip ${vis==='geral'?'on':''}" onclick="ver('geral')">Visão geral</button>`+
+    pessoas.map(p=>`<button class="chip ${vis===p.nome?'on':''}" onclick='ver(${JSON.stringify(p.nome).replace(/'/g,"&#39;")})'>${esc(p.nome)}</button>`).join('')+
+    `<button class="chip add only-chefia" onclick="editPessoa()">+ Colaborador</button>`;
+  document.getElementById('corpo').innerHTML = vis==='geral'?htmlGeral():htmlPessoa(vis);
+}
+
+/* ---------- Visão geral: calendário do mês (folgas, fechamentos, meio período) ---------- */
+function htmlGeral(){
+  const y=cur.getFullYear(),m=cur.getMonth(),hj=new Date();
+  let h=DIAS.map(d=>`<div class="wd">${d}</div>`).join('');
+  const off=(new Date(y,m,1).getDay()+6)%7, tot=new Date(y,m+1,0).getDate();
   for(let i=0;i<off;i++) h+='<div class="day empty"></div>';
   for(let d=1;d<=tot;d++){
     const k=key(y,m,d);
-    let doDia=dias.filter(x=>x.data===k&&(!p||x.pessoa===p||x.pessoa==='*'));
+    const doDia=dias.filter(x=>x.data===k&&x.tipo!=='trabalho');
     const fech=doDia.some(x=>x.tipo==='fechado'), meio=doDia.some(x=>x.tipo==='meio'&&x.pessoa==='*');
     const isHj=hj.getFullYear()===y&&hj.getMonth()===m&&hj.getDate()===d;
     h+=`<div class="day ${fech?'fech':''} ${meio?'meiop':''} ${isHj?'today':''}" onclick="abrirDia('${k}')"><div class="num">${d}</div>`+
       (doDia.length?doDia.map(x=>{
         const nome=x.pessoa==='*'?'':esc(x.pessoa)+' · ';
-        const txt=x.tipo==='fechado'?(x.obs?esc(x.obs):'Fechado'):x.tipo==='meio'?`${nome}${hh(x.inicio)}–${hh(x.fim)}`:x.tipo==='trabalho'?`${nome}${hh(x.inicio)}–${hh(x.fim)}`:`${nome}${TIPOS[x.tipo]}`;
-        return `<div class="tag ${x.tipo}" title="${esc(txt)}">${txt}</div>`}).join(''):(p||fech?'':'<div style="font-size:10px;color:#9a8f92;margin-top:4px">Equipe completa</div>'))+'</div>';
+        const txt=x.tipo==='fechado'?(x.obs?esc(x.obs):'Fechado'):x.tipo==='meio'?`${nome}${hh(x.inicio)}–${hh(x.fim)}`:`${nome}${TIPOS[x.tipo]}`;
+        return `<div class="tag ${x.tipo}" title="${txt}">${txt}</div>`}).join(''):(fech?'':'<div style="font-size:10px;color:#9a8f92;margin-top:4px">Equipe completa</div>'))+'</div>';
   }
-  document.getElementById('grid').innerHTML=h;
+  return `<div class="grid">${h}</div><div class="leg"><span><i style="background:var(--folga)"></i>Folga</span><span><i style="background:var(--meio)"></i>Meio período</span><span><i style="background:var(--fech)"></i>Fechado</span><span><i style="background:#B4472F"></i>Férias / afastado</span></div>
+  <p class="desc only-chefia" style="margin:12px 0 0">Para ver horários, escolha um colaborador acima. Clique em um dia para lançar fechamentos ou folgas da farmácia.</p>`;
 }
-
 function abrirDia(k){
-  const doDia=dias.filter(x=>x.data===k);
-  const fmt=new Date(k+'T00:00:00').toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
-  const ch=papel==='chefia';
+  const doDia=dias.filter(x=>x.data===k&&x.tipo!=='trabalho');
+  const fmt=parse(k).toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'}), ch=papel==='chefia';
   let h=`<h2 style="margin:0 0 12px;text-transform:capitalize;font-family:'Space Grotesk'">${fmt}</h2>`;
-  h+=doDia.length?doDia.map(x=>`<div class="row"><span><b>${x.pessoa==='*'?'Farmácia':esc(x.pessoa)}</b> — ${TIPOS[x.tipo]}${x.inicio?' '+hh(x.inicio)+'–'+hh(x.fim):''}${x.obs?' · '+esc(x.obs):''}</span>${ch?`<button class="btn sec sm" onclick="delDia('${x.id}')">Remover</button>`:''}</div>`).join(''):'<p class="desc">Equipe completa, sem lançamentos.</p>';
-  if(ch) h+=`<h4 style="margin:16px 0 8px">Novo lançamento</h4><div class="f2">
-    <div><label>Quem</label><select id="nPes"><option value="*">Farmácia toda</option>${pessoas.map(p=>`<option>${esc(p.nome)}</option>`).join('')}</select></div>
-    <div><label>Tipo</label><select id="nTipo">${Object.entries(TIPOS).map(([a,b])=>`<option value="${a}">${b}</option>`).join('')}</select></div>
-    <div><label>Início</label><input id="nIni" type="time"></div><div><label>Fim</label><input id="nFim" type="time"></div></div>
-    <label>Observação</label><input id="nObs" style="margin-bottom:12px"><button class="btn" onclick="addDia('${k}')">Lançar</button>`;
+  h+=doDia.length?doDia.map(x=>`<div class="row"><span><b>${x.pessoa==='*'?'Farmácia':esc(x.pessoa)}</b> — ${TIPOS[x.tipo]}${x.inicio?' '+hh(x.inicio)+'–'+hh(x.fim):''}${x.obs?' · '+esc(x.obs):''}</span>${ch?`<button class="btn sec sm" onclick="delDia('${x.id}')">Remover</button>`:''}</div>`).join(''):'<p class="desc">Sem lançamentos gerais neste dia.</p>';
+  if(ch) h+=`<h4 style="margin:16px 0 8px">Novo lançamento da farmácia</h4><div class="f2">
+    <div><label>Tipo</label><select id="nTipo"><option value="fechado">Fechado</option><option value="meio">Meio período</option></select></div>
+    <div><label>Observação (ex.: Natal)</label><input id="nObs"></div>
+    <div><label>Início (meio período)</label><input id="nIni" type="time"></div><div><label>Fim</label><input id="nFim" type="time"></div></div>
+    <button class="btn" onclick="addDia('${k}')">Lançar</button>`;
   h+=`<button class="btn sec" style="margin-left:8px" onclick="fechar()">Fechar</button>`;
   abrir(h);
 }
-const abrir=h=>{document.getElementById('modBox').innerHTML=h;document.getElementById('mod').style.display='flex'};
-const fechar=()=>document.getElementById('mod').style.display='none';
-document.getElementById('mod').addEventListener('click',e=>{if(e.target.id==='mod')fechar()});
-
 async function addDia(k){
-  const row={data:k,pessoa:nPes.value,tipo:nTipo.value,inicio:nIni.value||null,fim:nFim.value||null,obs:nObs.value.trim()||null};
+  const row={data:k,pessoa:'*',tipo:nTipo.value,inicio:nIni.value||null,fim:nFim.value||null,obs:nObs.value.trim()||null};
   const {error}=await supa.from('escala_dias').upsert(row,{onConflict:'data,pessoa'});
   if(error){alert('Erro: '+error.message);return}
   await carregar(); abrirDia(k);
@@ -177,12 +193,109 @@ async function delDia(id){
   await carregar(); abrirDia(d.data);
 }
 
+/* ---------- Visão por colaborador: um bloco por semana ---------- */
+function htmlPessoa(p){
+  const y=cur.getFullYear(),m=cur.getMonth();
+  let seg=segunda(new Date(y,m,1)); const ultimo=new Date(y,m+1,0), hojeS=ymd(segunda(new Date()));
+  const pes=pessoas.find(x=>x.nome===p);
+  let h=`<div class="bar" style="margin-top:-4px"><span style="font-size:13px"><b>${esc(p)}</b>${pes&&pes.setor?' · '+esc(pes.setor):''}</span><span class="only-chefia"><button class="btn sec sm" onclick='editPessoa(${JSON.stringify(p).replace(/'/g,"&#39;")})'>Editar colaborador</button></span></div>`;
+  while(seg<=ultimo){
+    const sk=ymd(seg); let tot=0, cels='';
+    for(let i=0;i<7;i++){
+      const d=addDias(seg,i), k=ymd(d);
+      const r=dias.find(x=>x.data===k&&x.pessoa===p), g=dias.find(x=>x.data===k&&x.pessoa==='*');
+      tot+=horasDia(r);
+      let cls='n',txt='a definir',sub='';
+      if(r&&r.tipo==='trabalho'){cls='t';txt=`${hh(r.inicio)}–${hh(r.fim)}`;sub=r.almoco_inicio?`almoço ${hh(r.almoco_inicio)}–${hh(r.almoco_fim)}`:'';}
+      else if(r&&r.tipo==='folga'){cls='f';txt='FOLGA';}
+      else if(r&&(r.tipo==='ferias'||r.tipo==='afastado')){cls='v';txt=TIPOS[r.tipo];}
+      else if(g&&g.tipo==='fechado'){cls='x';txt=g.obs||'Fechado';}
+      else if(g&&g.tipo==='meio'){cls='n';txt=`Meio período ${hh(g.inicio)}–${hh(g.fim)}`;}
+      if(r&&r.obs) sub+=(sub?' · ':'')+esc(r.obs);
+      cels+=`<div class="sc ${cls}"><span class="d">${DIAS[i]} ${pad(d.getDate())}/${pad(d.getMonth()+1)}</span><span class="h">${esc(txt)}</span>${sub?`<span class="a">${sub}</span>`:''}</div>`;
+    }
+    const fim=addDias(seg,6), rot=`${seg.getDate()}${seg.getMonth()!==fim.getMonth()?'/'+pad(seg.getMonth()+1):''} a ${fim.getDate()}/${pad(fim.getMonth()+1)}`;
+    h+=`<div class="sem ${sk===hojeS?'atual':''}"><div class="sem-h"><div><b>Semana de ${rot}</b>${tot?`<small>${fmtMin(tot)} de trabalho</small>`:''}${sk===hojeS?'<small style="color:var(--burgundy);font-weight:700">· esta semana</small>':''}</div>
+      <div class="only-chefia"><button class="btn sec sm" onclick='copiaSemana(${JSON.stringify(p).replace(/'/g,"&#39;")},"${sk}")'>Copiar semana anterior</button> <button class="btn sm" onclick='editSemana(${JSON.stringify(p).replace(/'/g,"&#39;")},"${sk}")'>Editar semana</button></div></div>
+      <div class="sg"><div class="grid" style="gap:6px">${cels}</div></div></div>`;
+    seg=addDias(seg,7);
+  }
+  return h+`<p class="desc">Dias "a definir" ainda não foram preenchidos. ${papel==='chefia'?'Use "Editar semana" para completar.':''}</p>`;
+}
+
+/* ---------- Editor de semana ---------- */
+function editSemana(p,sk){
+  const seg=parse(sk); let h=`<h2 style="margin:0 0 4px;font-family:'Space Grotesk'">${esc(p)} — semana de ${seg.getDate()}/${pad(seg.getMonth()+1)}</h2><p class="desc">Escolha o que acontece em cada dia. Dias deixados em "a definir" ficam em branco.</p>
+  <div class="ed only-h"><span></span><small>Situação</small><small>Entrada</small><small>Saída</small><small>Almoço de</small><small>até</small></div>`;
+  for(let i=0;i<7;i++){
+    const d=addDias(seg,i),k=ymd(d), r=dias.find(x=>x.data===k&&x.pessoa===p)||{}, g=dias.find(x=>x.data===k&&x.pessoa==='*');
+    h+=`<div class="ed" data-k="${k}"><span class="dn">${DIAS[i]} ${pad(d.getDate())}/${pad(d.getMonth()+1)}${g&&g.tipo==='fechado'?'<br><small style="color:var(--fech)">farmácia fechada</small>':''}</span>
+      <select class="eT">${[['','A definir'],['trabalho','Trabalho'],['folga','Folga'],['ferias','Férias'],['afastado','Afastado']].map(([v,l])=>`<option value="${v}" ${(r.tipo||'')===v?'selected':''}>${l}</option>`).join('')}</select>
+      <input class="eI" type="time" value="${r.inicio||''}"><input class="eF" type="time" value="${r.fim||''}"><input class="eAI" type="time" value="${r.almoco_inicio||''}"><input class="eAF" type="time" value="${r.almoco_fim||''}"></div>`;
+  }
+  h+=`<div style="border-top:1px solid var(--line);margin-top:12px;padding-top:12px"><label>Atalho: preencher segunda a sexta como trabalho com</label>
+    <div class="ed" style="grid-template-columns:repeat(4,1fr) auto"><input id="aI" type="time" title="Entrada"><input id="aF" type="time" title="Saída"><input id="aAI" type="time" title="Almoço de"><input id="aAF" type="time" title="Almoço até"><button class="btn sec sm" onclick="atalhoSemana()">Aplicar</button></div></div>
+    <div style="display:flex;gap:8px;margin-top:14px"><button class="btn" onclick='salvaSemana(${JSON.stringify(p).replace(/'/g,"&#39;")})'>Salvar semana</button><button class="btn sec" onclick="fechar()">Cancelar</button></div>`;
+  abrir(h);
+}
+function atalhoSemana(){
+  [...document.querySelectorAll('.ed[data-k]')].forEach((l,i)=>{ if(i>4) return;
+    l.querySelector('.eT').value='trabalho'; l.querySelector('.eI').value=aI.value; l.querySelector('.eF').value=aF.value;
+    l.querySelector('.eAI').value=aAI.value; l.querySelector('.eAF').value=aAF.value; });
+}
+async function salvaSemana(p){
+  const up=[],del=[];
+  document.querySelectorAll('.ed[data-k]').forEach(l=>{
+    const tipo=l.querySelector('.eT').value, k=l.dataset.k;
+    if(!tipo){del.push(k);return}
+    const t=tipo==='trabalho';
+    if(t&&(!l.querySelector('.eI').value||!l.querySelector('.eF').value)){up.err=k}
+    up.push({data:k,pessoa:p,tipo,inicio:t?l.querySelector('.eI').value||null:null,fim:t?l.querySelector('.eF').value||null:null,
+      almoco_inicio:t?l.querySelector('.eAI').value||null:null,almoco_fim:t?l.querySelector('.eAF').value||null:null});
+  });
+  if(up.err){alert('Informe entrada e saída nos dias de trabalho.');return}
+  let r;
+  if(up.length){r=await supa.from('escala_dias').upsert(up,{onConflict:'data,pessoa'}); if(r.error){alert('Erro: '+r.error.message);return}}
+  if(del.length){r=await supa.from('escala_dias').delete().eq('pessoa',p).in('data',del); if(r.error){alert('Erro: '+r.error.message);return}}
+  fechar(); carregar();
+}
+async function copiaSemana(p,sk){
+  const seg=parse(sk), ant=addDias(seg,-7);
+  const {data}=await supa.from('escala_dias').select('*').eq('pessoa',p).gte('data',ymd(ant)).lte('data',ymd(addDias(ant,6)));
+  if(!data||!data.length){alert('A semana anterior não tem lançamentos para copiar.');return}
+  if(!confirm('Copiar a semana anterior para esta? O que já estiver lançado nesta semana será substituído.'))return;
+  const rows=data.map(r=>({data:ymd(addDias(parse(r.data),7)),pessoa:p,tipo:r.tipo,inicio:r.inicio,fim:r.fim,almoco_inicio:r.almoco_inicio,almoco_fim:r.almoco_fim,obs:r.obs}));
+  const r=await supa.from('escala_dias').upsert(rows,{onConflict:'data,pessoa'});
+  if(r.error){alert('Erro: '+r.error.message);return}
+  carregar();
+}
+
+/* ---------- Colaboradores ---------- */
+function editPessoa(nome){
+  const p=pessoas.find(x=>x.nome===nome)||{nome:'',setor:''};
+  abrir(`<h2 style="margin:0 0 12px;font-family:'Space Grotesk'">${nome?'Editar':'Adicionar'} colaborador</h2><div class="f2">
+   <div><label>Nome</label><input id="pN" value="${esc(p.nome)}" ${nome?'disabled':''}></div><div><label>Setor</label><input id="pS" value="${esc(p.setor||'')}" placeholder="Balcão, WhatsApp..."></div></div>
+   <p class="desc">Os horários são lançados semana a semana, na tela do colaborador.</p>
+   <div style="display:flex;gap:8px"><button class="btn" onclick='salvaPessoa(${JSON.stringify(nome||'').replace(/'/g,"&#39;")})'>Salvar</button>${nome?`<button class="btn sec" onclick='delPessoa(${JSON.stringify(nome).replace(/'/g,"&#39;")})'>Remover da escala</button>`:''}<button class="btn sec" onclick="fechar()">Cancelar</button></div>`);
+}
+async function salvaPessoa(nome){
+  const row={nome:nome||pN.value.trim(),setor:pS.value.trim()||null};
+  if(!row.nome){alert('Informe o nome.');return}
+  if(!nome) row.ordem=pessoas.length+1;
+  const {error}=await supa.from('escala_pessoas').upsert(row);
+  if(error){alert('Erro: '+error.message);return}
+  if(!nome) vis=row.nome;
+  fechar();carregar();
+}
+async function delPessoa(nome){ if(!confirm('Remover '+nome+' da escala? As semanas dele continuam gravadas.'))return; await supa.from('escala_pessoas').delete().eq('nome',nome); vis='geral'; fechar(); carregar(); }
+
+/* ---------- Avisos ---------- */
 function renderInfos(){
   const ch=papel==='chefia';
   document.getElementById('infos').innerHTML=infos.length?infos.map(i=>`<div class="info"><div style="display:flex;justify-content:space-between;gap:8px"><h4>${esc(i.titulo)}</h4>${ch?`<span><button class="btn sec sm" onclick="editInfo('${i.id}')">Editar</button></span>`:''}</div><p>${esc(i.texto)}</p></div>`).join(''):'<p class="desc">Nenhum aviso.</p>';
 }
 function editInfo(id){
-  const i=infos.find(x=>x.id===id)||{titulo:'',texto:'',ordem:infos.length+1};
+  const i=infos.find(x=>x.id===id)||{titulo:'',texto:''};
   abrir(`<h2 style="margin:0 0 12px;font-family:'Space Grotesk'">${id?'Editar bloco':'Novo bloco'}</h2><label>Título</label><input id="iT" value="${esc(i.titulo)}" style="margin-bottom:10px"><label>Texto</label><textarea id="iX" rows="8">${esc(i.texto)}</textarea>
   <div style="margin-top:14px;display:flex;gap:8px"><button class="btn" onclick="salvaInfo('${id||''}')">Salvar</button>${id?`<button class="btn sec" onclick="delInfo('${id}')">Excluir</button>`:''}<button class="btn sec" onclick="fechar()">Cancelar</button></div>`);
 }
@@ -195,26 +308,9 @@ async function salvaInfo(id){
 }
 async function delInfo(id){ if(!confirm('Excluir este bloco?'))return; await supa.from('escala_info').delete().eq('id',id); fechar(); carregar(); }
 
-function renderPessoas(){
-  document.getElementById('pessoas').innerHTML=pessoas.map(p=>`<div class="row"><span><b>${esc(p.nome)}</b>${p.setor?' · '+esc(p.setor):''} — ${p.inicio?hh(p.inicio)+'–'+hh(p.fim):'horário a definir'}${p.almoco_inicio?' · almoço '+hh(p.almoco_inicio)+'–'+hh(p.almoco_fim):''}</span><button class="btn sec sm" onclick="editPessoa('${esc(p.nome)}')">Editar</button></div>`).join('')||'<p class="desc">Ninguém cadastrado.</p>';
-}
-function editPessoa(nome){
-  const p=pessoas.find(x=>x.nome===nome)||{nome:'',setor:'',inicio:'',fim:'',almoco_inicio:'',almoco_fim:''};
-  abrir(`<h2 style="margin:0 0 12px;font-family:'Space Grotesk'">${nome?'Editar':'Adicionar'} colaborador</h2><div class="f2">
-   <div><label>Nome (igual aos lançamentos)</label><input id="pN" value="${esc(p.nome)}" ${nome?'disabled':''}></div><div><label>Setor</label><input id="pS" value="${esc(p.setor||'')}" placeholder="Balcão, WhatsApp..."></div>
-   <div><label>Entrada</label><input id="pI" type="time" value="${p.inicio||''}"></div><div><label>Saída</label><input id="pF" type="time" value="${p.fim||''}"></div>
-   <div><label>Almoço início</label><input id="pAI" type="time" value="${p.almoco_inicio||''}"></div><div><label>Almoço fim</label><input id="pAF" type="time" value="${p.almoco_fim||''}"></div></div>
-   <div style="display:flex;gap:8px"><button class="btn" onclick="salvaPessoa('${esc(nome||'')}')">Salvar</button>${nome?`<button class="btn sec" onclick="delPessoa('${esc(nome)}')">Remover</button>`:''}<button class="btn sec" onclick="fechar()">Cancelar</button></div>`);
-}
-async function salvaPessoa(nome){
-  const row={nome:nome||pN.value.trim(),setor:pS.value.trim()||null,inicio:pI.value||null,fim:pF.value||null,almoco_inicio:pAI.value||null,almoco_fim:pAF.value||null};
-  if(!row.nome){alert('Informe o nome.');return}
-  if(!nome) row.ordem=pessoas.length+1;
-  const {error}=await supa.from('escala_pessoas').upsert(row);
-  if(error){alert('Erro: '+error.message);return}
-  fechar();carregar();
-}
-async function delPessoa(nome){ if(!confirm('Remover '+nome+' da escala? Os lançamentos dele continuam no calendário.'))return; await supa.from('escala_pessoas').delete().eq('nome',nome); fechar(); carregar(); }
+const abrir=h=>{document.getElementById('modBox').innerHTML=h;document.getElementById('mod').style.display='flex'};
+const fechar=()=>document.getElementById('mod').style.display='none';
+document.getElementById('mod').addEventListener('click',e=>{if(e.target.id==='mod')fechar()});
 init();
 </script>
 <script>(function(){var s=document.createElement("script");s.src="acessibilidade.js?t="+Date.now();document.body.appendChild(s);})();</script>
