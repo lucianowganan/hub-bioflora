@@ -65,7 +65,7 @@
   .ed small{font-size:10px;font-weight:700;color:var(--gray);text-transform:uppercase}
   .ed .dn{font-size:12.5px;font-weight:700}
   label{font-size:11px;font-weight:700;color:var(--gray);display:block;margin-bottom:3px}
-  .only-chefia{display:none}.chefia .only-chefia{display:inline-block}.chefia div.only-chefia,.chefia p.only-chefia{display:block}
+  .only-chefia,.only-aus{display:none}.chefia .only-chefia,.chefia .only-aus,.rh .only-aus{display:inline-block}.chefia div.only-chefia,.chefia p.only-chefia{display:block}
   @media(max-width:720px){.wrap{padding:18px 14px 80px}.day{min-height:60px;padding:3px}.tag{font-size:9px;padding:0 3px}input,select,textarea{font-size:16px}.f2{grid-template-columns:1fr}
     .sg{overflow-x:auto}.sg .grid{min-width:640px}.ed{grid-template-columns:60px 1fr 1fr;}.ed .only-h{display:none}}
 </style>
@@ -85,6 +85,7 @@
   <div class="panel">
     <div class="bar">
       <h3 id="mesLabel"></h3>
+      <button class="btn sm only-chefia" onclick="abrirFeriado()">Feriado / meio período para todos</button>
       <button class="btn sec sm" onclick="mes(-1)">← Anterior</button>
       <button class="btn sec sm" onclick="hoje()">Hoje</button>
       <button class="btn sec sm" onclick="mes(1)">Próximo →</button>
@@ -104,7 +105,7 @@
 const supa = window.supabase.createClient('https://gbbjpltqmbhlfluqhrmg.supabase.co','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdiYmpwbHRxbWJobGZsdXFocm1nIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODMzNDY3ODAsImV4cCI6MjA5ODkyMjc4MH0.Gi3iw6IMyJ_6wrOG3WOcHPTW5Mo1IROTH3x_2qTyzrA');
 const TIPOS={trabalho:'Trabalho',folga:'Folga',fechado:'Fechado',meio:'Meio período',ferias:'Férias',afastado:'Afastado'};
 const DIAS=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'];
-let papel=null,cur=new Date(2026,11,1),dias=[],pessoas=[],infos=[],vis='geral';
+let papel=null,cur=new Date(2026,11,1),dias=[],pessoas=[],infos=[],ausencias=[],vis='geral';
 const pad=n=>String(n).padStart(2,'0');
 const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const key=(y,m,d)=>`${y}-${pad(m+1)}-${pad(d)}`;
@@ -115,22 +116,36 @@ const segunda=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.s
 const addDias=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const min=t=>{if(!t)return null;const[a,b]=t.split(':').map(Number);return a*60+b};
 const fmtMin=m=>`${Math.floor(m/60)}h${m%60?pad(m%60):''}`;
+const aus=(p,k)=>ausencias.find(a=>a.pessoa===p&&a.data_inicio<=k&&(!a.data_fim||a.data_fim>=k));
+function situ(p,k){
+  const a=aus(p,k);
+  if(a) return {cls:'v',txt:a.tipo==='ferias'?'Férias':'Licença',sub:a.tipo==='licenca'?esc(a.motivo||''):(a.data_fim?'':'indeterminado'),h:0};
+  const g=dias.find(x=>x.data===k&&x.pessoa==='*'), r=dias.find(x=>x.data===k&&x.pessoa===p);
+  if(g&&g.tipo==='fechado') return {cls:'x',txt:g.obs||'Fechado',sub:'',h:0};
+  if(r&&r.tipo==='folga') return {cls:'f',txt:'FOLGA',sub:esc(r.obs||''),h:0};
+  if(r&&(r.tipo==='ferias'||r.tipo==='afastado')) return {cls:'v',txt:TIPOS[r.tipo],sub:esc(r.obs||''),h:0};
+  if(g&&g.tipo==='meio'&&g.inicio&&g.fim) return {cls:'t',txt:`${hh(g.inicio)}–${hh(g.fim)}`,sub:'meio período'+(g.obs?' · '+esc(g.obs):''),h:min(g.fim)-min(g.inicio)};
+  if(r&&r.tipo==='trabalho') return {cls:'t',txt:`${hh(r.inicio)}–${hh(r.fim)}`,sub:(r.almoco_inicio?`almoço ${hh(r.almoco_inicio)}–${hh(r.almoco_fim)}`:'')+(r.obs?(r.almoco_inicio?' · ':'')+esc(r.obs):''),h:horasDia(r)};
+  return {cls:'n',txt:'a definir',sub:'',h:0};
+}
 const horasDia=r=>{if(!r||r.tipo!=='trabalho'||!r.inicio||!r.fim)return 0;let m=min(r.fim)-min(r.inicio);if(r.almoco_inicio&&r.almoco_fim)m-=min(r.almoco_fim)-min(r.almoco_inicio);return Math.max(m,0)};
 
 async function init(){
   const r=await requireRole(['chefia','rh','gestao','laboratorio','recepcao','conferencia','atendente','cpd']);
-  papel=r.papel; if(papel==='chefia') document.getElementById('app').classList.add('chefia');
+  papel=r.papel; if(papel==='chefia') document.getElementById('app').classList.add('chefia'); if(papel==='rh') document.getElementById('app').classList.add('rh');
   const t=new Date(); if(t>=new Date(2026,11,1)) cur=new Date(t.getFullYear(),t.getMonth(),1);
   await carregar();
+  await abrirPorLink();
 }
 async function carregar(){
   const y=cur.getFullYear(),m=cur.getMonth();
   const ini=ymd(segunda(new Date(y,m,1))), fim=ymd(addDias(segunda(new Date(y,m+1,0)),6));
-  const [a,b,c]=await Promise.all([
+  const [a,b,c,d]=await Promise.all([
     supa.from('escala_dias').select('*').gte('data',ini).lte('data',fim).order('data'),
     supa.from('escala_pessoas').select('*').order('ordem').order('nome'),
-    supa.from('escala_info').select('*').order('ordem')]);
-  dias=a.data||[]; pessoas=b.data||[]; infos=c.data||[];
+    supa.from('escala_info').select('*').order('ordem'),
+    supa.from('escala_ausencias').select('*').lte('data_inicio',fim).or(`data_fim.is.null,data_fim.gte.${ini}`)]);
+  dias=a.data||[]; pessoas=b.data||[]; infos=c.data||[]; ausencias=d.data||[];
   if(vis!=='geral'&&!pessoas.some(p=>p.nome===vis)) vis='geral';
   render(); renderInfos();
 }
@@ -156,12 +171,13 @@ function htmlGeral(){
   for(let d=1;d<=tot;d++){
     const k=key(y,m,d);
     const doDia=dias.filter(x=>x.data===k&&x.tipo!=='trabalho');
+    ausencias.filter(a=>a.data_inicio<=k&&(!a.data_fim||a.data_fim>=k)).forEach(a=>doDia.push({tipo:a.tipo==='ferias'?'ferias':'afastado',pessoa:a.pessoa,_aus:a}));
     const fech=doDia.some(x=>x.tipo==='fechado'), meio=doDia.some(x=>x.tipo==='meio'&&x.pessoa==='*');
     const isHj=hj.getFullYear()===y&&hj.getMonth()===m&&hj.getDate()===d;
     h+=`<div class="day ${fech?'fech':''} ${meio?'meiop':''} ${isHj?'today':''}" onclick="abrirDia('${k}')"><div class="num">${d}</div>`+
       (doDia.length?doDia.map(x=>{
         const nome=x.pessoa==='*'?'':esc(x.pessoa)+' · ';
-        const txt=x.tipo==='fechado'?(x.obs?esc(x.obs):'Fechado'):x.tipo==='meio'?`${nome}${hh(x.inicio)}–${hh(x.fim)}`:`${nome}${TIPOS[x.tipo]}`;
+        const txt=x._aus?`${nome}${x._aus.tipo==='ferias'?'Férias':'Licença'}`:x.tipo==='fechado'?(x.obs?esc(x.obs):'Fechado'):x.tipo==='meio'?`${nome}${hh(x.inicio)}–${hh(x.fim)}${x.obs?' · '+esc(x.obs):''}`:`${nome}${TIPOS[x.tipo]}`;
         return `<div class="tag ${x.tipo}" title="${txt}">${txt}</div>`}).join(''):(fech?'':'<div style="font-size:10px;color:#9a8f92;margin-top:4px">Equipe completa</div>'))+'</div>';
   }
   return `<div class="grid">${h}</div><div class="leg"><span><i style="background:var(--folga)"></i>Folga</span><span><i style="background:var(--meio)"></i>Meio período</span><span><i style="background:var(--fech)"></i>Fechado</span><span><i style="background:#B4472F"></i>Férias / afastado</span></div>
@@ -171,6 +187,7 @@ function abrirDia(k){
   const doDia=dias.filter(x=>x.data===k&&x.tipo!=='trabalho');
   const fmt=parse(k).toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'}), ch=papel==='chefia';
   let h=`<h2 style="margin:0 0 12px;text-transform:capitalize;font-family:'Space Grotesk'">${fmt}</h2>`;
+  doDia.splice(0,doDia.length,...doDia.filter(x=>x.id));
   h+=doDia.length?doDia.map(x=>`<div class="row"><span><b>${x.pessoa==='*'?'Farmácia':esc(x.pessoa)}</b> — ${TIPOS[x.tipo]}${x.inicio?' '+hh(x.inicio)+'–'+hh(x.fim):''}${x.obs?' · '+esc(x.obs):''}</span>${ch?`<button class="btn sec sm" onclick="delDia('${x.id}')">Remover</button>`:''}</div>`).join(''):'<p class="desc">Sem lançamentos gerais neste dia.</p>';
   if(ch) h+=`<h4 style="margin:16px 0 8px">Novo lançamento da farmácia</h4><div class="f2">
     <div><label>Tipo</label><select id="nTipo"><option value="fechado">Fechado</option><option value="meio">Meio período</option></select></div>
@@ -190,6 +207,7 @@ async function delDia(id){
   const d=dias.find(x=>x.id===id);
   const {error}=await supa.from('escala_dias').delete().eq('id',id);
   if(error){alert('Erro: '+error.message);return}
+  if(d&&d.pessoa==='*'&&d.tipo==='fechado'&&d.obs) await supa.from('feriados').delete().eq('data',d.data).eq('nome',d.obs);
   await carregar(); abrirDia(d.data);
 }
 
@@ -198,21 +216,13 @@ function htmlPessoa(p){
   const y=cur.getFullYear(),m=cur.getMonth();
   let seg=segunda(new Date(y,m,1)); const ultimo=new Date(y,m+1,0), hojeS=ymd(segunda(new Date()));
   const pes=pessoas.find(x=>x.nome===p);
-  let h=`<div class="bar" style="margin-top:-4px"><span style="font-size:13px"><b>${esc(p)}</b>${pes&&pes.setor?' · '+esc(pes.setor):''}</span><span class="only-chefia"><button class="btn sec sm" onclick='editPessoa(${JSON.stringify(p).replace(/'/g,"&#39;")})'>Editar colaborador</button></span></div>`;
+  let h=`<div class="bar" style="margin-top:-4px"><span style="font-size:13px"><b>${esc(p)}</b>${pes&&pes.setor?' · '+esc(pes.setor):''}</span><span>${pes&&pes.colaborador_id?`<a class="btn sec sm" href="rh.html?colab=${pes.colaborador_id}">Ficha no RH</a> `:''}<span class="only-aus"><button class="btn sm" onclick='abrirAusencia(${JSON.stringify(p).replace(/'/g,"&#39;")})'>Férias / licença</button></span> <span class="only-chefia"><button class="btn sec sm" onclick='editPessoa(${JSON.stringify(p).replace(/'/g,"&#39;")})'>Editar colaborador</button></span></span></div>${avisoAus(p)}`;
   while(seg<=ultimo){
     const sk=ymd(seg); let tot=0, cels='';
     for(let i=0;i<7;i++){
-      const d=addDias(seg,i), k=ymd(d);
-      const r=dias.find(x=>x.data===k&&x.pessoa===p), g=dias.find(x=>x.data===k&&x.pessoa==='*');
-      tot+=horasDia(r);
-      let cls='n',txt='a definir',sub='';
-      if(r&&r.tipo==='trabalho'){cls='t';txt=`${hh(r.inicio)}–${hh(r.fim)}`;sub=r.almoco_inicio?`almoço ${hh(r.almoco_inicio)}–${hh(r.almoco_fim)}`:'';}
-      else if(r&&r.tipo==='folga'){cls='f';txt='FOLGA';}
-      else if(r&&(r.tipo==='ferias'||r.tipo==='afastado')){cls='v';txt=TIPOS[r.tipo];}
-      else if(g&&g.tipo==='fechado'){cls='x';txt=g.obs||'Fechado';}
-      else if(g&&g.tipo==='meio'){cls='n';txt=`Meio período ${hh(g.inicio)}–${hh(g.fim)}`;}
-      if(r&&r.obs) sub+=(sub?' · ':'')+esc(r.obs);
-      cels+=`<div class="sc ${cls}"><span class="d">${DIAS[i]} ${pad(d.getDate())}/${pad(d.getMonth()+1)}</span><span class="h">${esc(txt)}</span>${sub?`<span class="a">${sub}</span>`:''}</div>`;
+      const d=addDias(seg,i), k=ymd(d), sx=situ(p,k);
+      tot+=sx.h;
+      cels+=`<div class="sc ${sx.cls}"><span class="d">${DIAS[i]} ${pad(d.getDate())}/${pad(d.getMonth()+1)}</span><span class="h">${esc(sx.txt)}</span>${sx.sub?`<span class="a">${sx.sub}</span>`:''}</div>`;
     }
     const fim=addDias(seg,6), rot=`${seg.getDate()}${seg.getMonth()!==fim.getMonth()?'/'+pad(seg.getMonth()+1):''} a ${fim.getDate()}/${pad(fim.getMonth()+1)}`;
     h+=`<div class="sem ${sk===hojeS?'atual':''}"><div class="sem-h"><div><b>Semana de ${rot}</b>${tot?`<small>${fmtMin(tot)} de trabalho</small>`:''}${sk===hojeS?'<small style="color:var(--burgundy);font-weight:700">· esta semana</small>':''}</div>
@@ -270,24 +280,137 @@ async function copiaSemana(p,sk){
   carregar();
 }
 
-/* ---------- Colaboradores ---------- */
-function editPessoa(nome){
-  const p=pessoas.find(x=>x.nome===nome)||{nome:'',setor:''};
-  abrir(`<h2 style="margin:0 0 12px;font-family:'Space Grotesk'">${nome?'Editar':'Adicionar'} colaborador</h2><div class="f2">
-   <div><label>Nome</label><input id="pN" value="${esc(p.nome)}" ${nome?'disabled':''}></div><div><label>Setor</label><input id="pS" value="${esc(p.setor||'')}" placeholder="Balcão, WhatsApp..."></div></div>
-   <p class="desc">Os horários são lançados semana a semana, na tela do colaborador.</p>
-   <div style="display:flex;gap:8px"><button class="btn" onclick='salvaPessoa(${JSON.stringify(nome||'').replace(/'/g,"&#39;")})'>Salvar</button>${nome?`<button class="btn sec" onclick='delPessoa(${JSON.stringify(nome).replace(/'/g,"&#39;")})'>Remover da escala</button>`:''}<button class="btn sec" onclick="fechar()">Cancelar</button></div>`);
+/* ---------- Colaboradores (ligados ao cadastro do RH) ---------- */
+let colabsRH=[];
+async function carregaColabsRH(){
+  if(colabsRH.length) return;
+  const {data}=await supa.from('colaboradores').select('id,nome_completo,departamento,status').order('nome_completo');
+  colabsRH=data||[];
+}
+const limpaNome=n=>String(n||'').replace(/\(.*?\)/g,'').replace(/\s+/g,' ').trim();
+function chaveNome(c){
+  const w=limpaNome(c.nome_completo).split(' '); let k=w[0];
+  if(pessoas.some(p=>p.nome===k)) k=w.slice(0,2).join(' ');
+  if(pessoas.some(p=>p.nome===k)) k=limpaNome(c.nome_completo);
+  return k;
+}
+async function editPessoa(nome){
+  const p=pessoas.find(x=>x.nome===nome);
+  if(p){
+    abrir(`<h2 style="margin:0 0 12px;font-family:'Space Grotesk'">Editar colaborador</h2><div class="f2">
+     <div><label>Nome na escala</label><input value="${esc(p.nome)}" disabled></div><div><label>Setor</label><input id="pS" value="${esc(p.setor||'')}" placeholder="Balcão, WhatsApp..."></div></div>
+     <p class="desc">${p.colaborador_id?'Ligado ao cadastro do RH.':'Sem ligação com o cadastro do RH.'} Os horários são lançados semana a semana.</p>
+     <div style="display:flex;gap:8px"><button class="btn" onclick='salvaPessoa(${JSON.stringify(nome).replace(/'/g,"&#39;")})'>Salvar</button><button class="btn sec" onclick='delPessoa(${JSON.stringify(nome).replace(/'/g,"&#39;")})'>Remover da escala</button><button class="btn sec" onclick="fechar()">Cancelar</button></div>`);
+    return;
+  }
+  await carregaColabsRH();
+  const livres=colabsRH.filter(c=>c.status==='ativo'&&!pessoas.some(x=>x.colaborador_id===c.id));
+  abrir(`<h2 style="margin:0 0 12px;font-family:'Space Grotesk'">Adicionar colaborador à escala</h2>
+   <label>Colaborador (do cadastro do RH)</label><select id="pC">${livres.map(c=>`<option value="${c.id}">${esc(limpaNome(c.nome_completo))}${c.departamento?' — '+esc(c.departamento):''}</option>`).join('')||'<option value="">Todos os ativos já estão na escala</option>'}</select>
+   <div style="display:flex;gap:8px;margin-top:16px"><button class="btn" onclick="adicionaColab()">Adicionar</button><button class="btn sec" onclick="fechar()">Cancelar</button></div>`);
+}
+async function adicionaColab(id){
+  id=id||document.getElementById('pC').value; if(!id)return;
+  await carregaColabsRH();
+  const c=colabsRH.find(x=>x.id===id); if(!c)return;
+  const ex=pessoas.find(x=>x.colaborador_id===id);
+  if(ex){vis=ex.nome;fechar();render();return}
+  const row={nome:chaveNome(c),setor:c.departamento||null,colaborador_id:id,ordem:pessoas.length+1};
+  const {error}=await supa.from('escala_pessoas').insert(row);
+  if(error){alert('Erro: '+error.message);return}
+  vis=row.nome; fechar(); await carregar();
 }
 async function salvaPessoa(nome){
-  const row={nome:nome||pN.value.trim(),setor:pS.value.trim()||null};
-  if(!row.nome){alert('Informe o nome.');return}
-  if(!nome) row.ordem=pessoas.length+1;
-  const {error}=await supa.from('escala_pessoas').upsert(row);
+  const {error}=await supa.from('escala_pessoas').update({setor:pS.value.trim()||null}).eq('nome',nome);
   if(error){alert('Erro: '+error.message);return}
-  if(!nome) vis=row.nome;
   fechar();carregar();
 }
 async function delPessoa(nome){ if(!confirm('Remover '+nome+' da escala? As semanas dele continuam gravadas.'))return; await supa.from('escala_pessoas').delete().eq('nome',nome); vis='geral'; fechar(); carregar(); }
+
+/* ---------- Férias e licença ---------- */
+const fmtD=s=>s?parse(s).toLocaleDateString('pt-BR'):'';
+function avisoAus(p){
+  const hj=ymd(new Date()), ativas=ausencias.filter(a=>a.pessoa===p&&a.data_inicio<=hj&&(!a.data_fim||a.data_fim>=hj));
+  return ativas.map(a=>`<div style="background:#FBEBE6;border:1px solid #f0c9bd;border-radius:10px;padding:10px 14px;margin-bottom:12px;font-size:13px"><b>${a.tipo==='ferias'?'Em férias':'Em licença'}</b> desde ${fmtD(a.data_inicio)} ${a.data_fim?'até '+fmtD(a.data_fim):'(sem data de término)'}${a.motivo?' — '+esc(a.motivo):''}</div>`).join('');
+}
+async function abrirAusencia(p){
+  const {data}=await supa.from('escala_ausencias').select('*').eq('pessoa',p).order('data_inicio',{ascending:false});
+  const hj=ymd(new Date());
+  const lista=(data||[]).map(a=>{
+    const ativa=a.data_inicio<=hj&&(!a.data_fim||a.data_fim>=hj), futura=a.data_inicio>hj;
+    return `<div class="row" style="align-items:flex-start"><span><b>${a.tipo==='ferias'?'Férias':'Licença'}</b> — ${fmtD(a.data_inicio)} ${a.data_fim?'a '+fmtD(a.data_fim):'em diante (indeterminado)'}${a.motivo?'<br><small style="color:var(--gray)">Motivo: '+esc(a.motivo)+'</small>':''}${ativa?' <small style="color:#B4472F;font-weight:700">· em andamento</small>':futura?' <small style="color:var(--gray)">· programada</small>':''}</span>
+      <span style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">${!a.data_fim?`<button class="btn sec sm" onclick='encerraAus("${a.id}",${JSON.stringify(p).replace(/'/g,"&#39;")})'>Encerrar hoje</button>`:''}<button class="btn sec sm" onclick='delAus("${a.id}",${JSON.stringify(p).replace(/'/g,"&#39;")})'>Excluir</button></span></div>`}).join('')||'<p class="desc">Nenhuma férias ou licença lançada.</p>';
+  abrir(`<h2 style="margin:0 0 4px;font-family:'Space Grotesk'">Férias / licença — ${esc(p)}</h2><p class="desc">O período fica preenchido em todos os dias da escala. Sem data de término, segue até você encerrar.</p>${lista}
+   <h4 style="margin:18px 0 8px">Novo lançamento</h4>
+   <div class="f2"><div><label>Tipo</label><select id="aT" onchange="aMotivoReq()"><option value="ferias">Férias</option><option value="licenca">Licença</option></select></div>
+   <div><label id="aML">Motivo (opcional)</label><input id="aM" placeholder="Ex.: atestado, maternidade..."></div>
+   <div><label>Início</label><input id="aI" type="date"></div><div><label>Fim</label><input id="aF" type="date"></div></div>
+   <label style="display:flex;gap:8px;align-items:center;font-size:13px;color:var(--ink);font-weight:600"><input id="aInd" type="checkbox" style="width:auto" onchange="aF.disabled=this.checked;if(this.checked)aF.value=''"> Sem data de término (indeterminado)</label>
+   <div style="display:flex;gap:8px;margin-top:14px"><button class="btn" onclick='salvaAus(${JSON.stringify(p).replace(/'/g,"&#39;")})'>Lançar</button><button class="btn sec" onclick="fechar()">Fechar</button></div>`);
+}
+function aMotivoReq(){document.getElementById('aML').textContent=aT.value==='licenca'?'Motivo (obrigatório)':'Motivo (opcional)'}
+async function salvaAus(p){
+  const tipo=aT.value, ini=aI.value, ind=aInd.checked, fim=ind?null:aF.value, mot=aM.value.trim();
+  if(!ini){alert('Informe a data de início.');return}
+  if(!ind&&!fim){alert('Informe a data final ou marque "sem data de término".');return}
+  if(fim&&fim<ini){alert('A data final é anterior ao início.');return}
+  if(tipo==='licenca'&&!mot){alert('Licença precisa de um motivo.');return}
+  const {error}=await supa.from('escala_ausencias').insert({pessoa:p,tipo,data_inicio:ini,data_fim:fim||null,motivo:mot||null});
+  if(error){alert('Erro: '+error.message);return}
+  await carregar(); abrirAusencia(p);
+}
+async function encerraAus(id,p){
+  const {error}=await supa.from('escala_ausencias').update({data_fim:ymd(new Date())}).eq('id',id);
+  if(error){alert('Erro: '+error.message);return}
+  await carregar(); abrirAusencia(p);
+}
+async function delAus(id,p){
+  if(!confirm('Excluir este lançamento?'))return;
+  const {error}=await supa.from('escala_ausencias').delete().eq('id',id);
+  if(error){alert('Erro: '+error.message);return}
+  await carregar(); abrirAusencia(p);
+}
+
+/* ---------- Feriado / meio período para todos de uma vez ---------- */
+function abrirFeriado(){
+  abrir(`<h2 style="margin:0 0 4px;font-family:'Space Grotesk'">Feriado / meio período para todos</h2><p class="desc">Vale para todos os colaboradores da escala, no período escolhido. Dias de férias ou licença continuam como estão.</p>
+   <div class="f2"><div><label>O que é</label><select id="fT" onchange="fTipoMudou()"><option value="fechado">Feriado — farmácia fechada</option><option value="meio">Meio período</option></select></div>
+   <div><label>Nome (ex.: Natal, Ano-Novo)</label><input id="fN"></div>
+   <div><label>De</label><input id="fI" type="date"></div><div><label>Até (deixe igual para um dia)</label><input id="fF" type="date"></div>
+   <div id="fH1" style="display:none"><label>Entrada</label><input id="fE" type="time" value="08:00"></div><div id="fH2" style="display:none"><label>Saída</label><input id="fS" type="time" value="12:00"></div>
+   <div id="fK"><label>Tipo do feriado (calendário do RH)</label><select id="fTF"><option value="nacional">Nacional</option><option value="estadual">Estadual</option><option value="municipal">Municipal</option><option value="movel">Móvel / ponto facultativo</option></select></div></div>
+   <div style="display:flex;gap:8px;margin-top:14px"><button class="btn" onclick="aplicaFeriado()">Aplicar a todos</button><button class="btn sec" onclick="fechar()">Cancelar</button></div>`);
+}
+function fTipoMudou(){const m=fT.value==='meio';fH1.style.display=fH2.style.display=m?'block':'none';fK.style.display=m?'none':'block'}
+async function aplicaFeriado(){
+  const tipo=fT.value, nome=fN.value.trim(), ini=fI.value, fim=fF.value||fI.value;
+  if(!ini){alert('Informe a data.');return}
+  if(fim<ini){alert('A data final é anterior à inicial.');return}
+  if(tipo==='meio'&&(!fE.value||!fS.value)){alert('Informe entrada e saída do meio período.');return}
+  const rows=[]; for(let d=parse(ini);ymd(d)<=fim;d=addDias(d,1)) rows.push({data:ymd(d),pessoa:'*',tipo,inicio:tipo==='meio'?fE.value:null,fim:tipo==='meio'?fS.value:null,obs:nome||null});
+  if(rows.length>45){alert('Período muito longo (máximo 45 dias por vez).');return}
+  const {error}=await supa.from('escala_dias').upsert(rows,{onConflict:'data,pessoa'});
+  if(error){alert('Erro: '+error.message);return}
+  if(tipo==='fechado'&&nome){   // aparece também no calendário de feriados do RH
+    const {data:ja}=await supa.from('feriados').select('data').in('data',rows.map(r=>r.data)), tem=new Set((ja||[]).map(x=>x.data));
+    const novos=rows.filter(r=>!tem.has(r.data)).map(r=>({data:r.data,nome,tipo:fTF.value}));
+    if(novos.length) await supa.from('feriados').insert(novos);
+  }
+  fechar(); carregar();
+}
+
+/* ---------- Abrir direto de outro módulo (RH): ?pessoa= | ?c= | &aus=1 ---------- */
+async function abrirPorLink(){
+  const q=new URLSearchParams(location.search); let alvo=q.get('pessoa');
+  const cid=q.get('c');
+  if(cid){
+    let p=pessoas.find(x=>x.colaborador_id===cid);
+    if(!p&&papel==='chefia'){await adicionaColab(cid);p=pessoas.find(x=>x.colaborador_id===cid)}
+    alvo=p&&p.nome;
+  }
+  if(cid&&!alvo&&papel!=='chefia'){alert('Este colaborador ainda não está na escala. Peça à chefia para incluí-lo.');return}
+  if(alvo&&pessoas.some(x=>x.nome===alvo)){vis=alvo;render();if(q.get('aus')==='1'&&(papel==='chefia'||papel==='rh')) abrirAusencia(alvo)}
+}
 
 /* ---------- Avisos ---------- */
 function renderInfos(){

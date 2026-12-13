@@ -484,6 +484,9 @@ async function init(){
 
   if(PODE_ADMIN_RH.includes(papel)) await carregarColaboradores();
   trocarAba(PODE_ADMIN_RH.includes(papel) ? 'colaboradores' : 'ferias');
+  // vindo da Escala ("Ficha no RH"): abre direto o cadastro do colaborador
+  const colabLink = new URLSearchParams(location.search).get('colab');
+  if(colabLink && PODE_ADMIN_RH.includes(papel) && todosColaboradores.some(c => c.id === colabLink)) abrirModalColab(colabLink);
 }
 
 function trocarAba(aba){
@@ -926,7 +929,19 @@ async function carregarColaboradores(){
   }
 
   await carregarFotosColab();
+  // Escala: quem está na escala e quem está de férias/licença hoje (ligação com escala.html)
+  escalaPorColab = {}; ausenciaHoje = {};
+  try{
+    const hoje = new Date(); const hs = hoje.getFullYear()+'-'+String(hoje.getMonth()+1).padStart(2,'0')+'-'+String(hoje.getDate()).padStart(2,'0');
+    const [{ data: ep }, { data: au }] = await Promise.all([
+      supa.from('escala_pessoas').select('nome,colaborador_id'),
+      supa.from('escala_ausencias').select('*').lte('data_inicio', hs).or('data_fim.is.null,data_fim.gte.'+hs)
+    ]);
+    (ep||[]).forEach(p => { if(p.colaborador_id) escalaPorColab[p.colaborador_id] = p.nome; });
+    (au||[]).forEach(a => { const col = Object.keys(escalaPorColab).find(k => escalaPorColab[k] === a.pessoa); if(col) ausenciaHoje[col] = a; });
+  }catch(e){ console.warn('escala', e); }
 }
+let escalaPorColab = {}, ausenciaHoje = {};
 
 let fotosColabCache = {};
 async function carregarFotosColab(){
@@ -1003,6 +1018,11 @@ function renderGridColaboradores(lista){
       ${c.telefone ? `<div class="colab-detail"><span class="ico">📞</span>${c.telefone}</div>` : ''}
       ${c.departamento ? `<div class="colab-detail"><span class="ico" style="color:${corDoSetor(c.departamento)}">●</span>${c.departamento}</div>` : ''}
       ${c.precisa_email_bioflora ? `<div class="colab-detail"><span class="ico">📧</span>${c.email_bioflora_status === 'criado' ? 'E-mail Bioflora criado' : '<strong style="color:var(--warn)">Pendente: criar e-mail Bioflora</strong>'}</div>` : ''}
+      ${ausenciaHoje[c.id] ? `<div class="colab-detail" style="color:#B4472F;font-weight:700"><span class="ico">🏖️</span>${ausenciaHoje[c.id].tipo === 'ferias' ? 'Em férias' : 'Em licença'}${ausenciaHoje[c.id].data_fim ? ' até ' + ausenciaHoje[c.id].data_fim.split('-').reverse().join('/') : ' (sem data de término)'}${ausenciaHoje[c.id].motivo ? ' — ' + ausenciaHoje[c.id].motivo : ''}</div>` : ''}
+      ${c.status === 'ativo' && ['chefia','rh'].includes(meuPapelRH) ? `<div class="colab-card-actions" style="margin-top:10px;padding-top:10px">
+        <button class="edit" onclick="location.href='escala.html?c=${c.id}'">📅 ${escalaPorColab[c.id] ? 'Editar escala' : 'Colocar na escala'}</button>
+        <button class="edit" onclick="location.href='escala.html?c=${c.id}&aus=1'">🏖️ Férias / licença</button>
+      </div>` : ''}
       <div class="colab-card-actions">
         ${meuPapelRH === 'chefia' ? `<button class="edit" onclick="abrirHistoricoColab('${c.id}')">Histórico</button>` : ''}
         <button class="edit" onclick="abrirModalColab('${c.id}')">Editar</button>
