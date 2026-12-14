@@ -59,6 +59,8 @@ const DataForSEO = {
     const j: any = await r.json().catch(() => ({}));
     const t = j?.tasks?.[0];
     const custo = Number(t?.cost ?? 0) || 0;
+    // "No Search Results": resposta válida (ninguém aparece nesse ponto) — não é falha nem deve ser repetida
+    if (r.ok && t && /no search results/i.test(String(t.status_message ?? ''))) return { ok: true, itens: [], custo, http: r.status, cru: { cost: t.cost, status_message: t.status_message } };
     if (!r.ok || !t || t.status_code !== 20000) return { ok: false, itens: [], custo, http: r.status, erro: t?.status_message ?? j?.status_message ?? `HTTP ${r.status}`, cru: j };
     const itens: Item[] = (t.result?.[0]?.items ?? []).filter((x: any) => x?.type === 'maps_search').map((x: any) => ({
       posicao: Number(x.rank_group ?? x.rank_absolute),
@@ -130,6 +132,7 @@ Deno.serve(async (req: Request) => {
       await rest('lsi_api_usage', 'POST', { provider: 'dataforseo', modo: 'live', scan_id: scan.id, point_id: p.id, custo: resp.custo, status_http: resp.http }, 'return=minimal');
       custoReal += resp.custo;
       if (resp.ok) break;
+      if (resp.http !== 0 && resp.http < 500) break;   // erro da própria consulta (parâmetro, conta): repetir só gastaria de novo
     }
     if (!resp || !resp.ok) {
       falhas++;
