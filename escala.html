@@ -59,9 +59,10 @@
   .info h4{margin:0 0 4px;font-size:14px}.info p{margin:0;font-size:13px;line-height:1.5;white-space:pre-wrap;color:#4a3f42}
   .row{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
   #mod{position:fixed;inset:0;background:rgba(0,0,0,.4);display:none;align-items:center;justify-content:center;z-index:80;padding:16px}
-  #mod .box{background:#fff;border-radius:14px;padding:22px;width:100%;max-width:640px;max-height:92vh;overflow:auto}
+  #mod .box{background:#fff;border-radius:14px;padding:22px;width:100%;max-width:760px;max-height:92vh;overflow:auto}
   .f2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
-  .ed{display:grid;grid-template-columns:84px 112px repeat(4,1fr);gap:6px;align-items:center;margin-bottom:6px}
+  .ed{display:grid;grid-template-columns:84px 112px repeat(4,minmax(0,1fr));gap:6px;align-items:center;margin-bottom:6px}
+  .ed input{min-width:0}
   .ed small{font-size:10px;font-weight:700;color:var(--gray);text-transform:uppercase}
   .ed .dn{font-size:12.5px;font-weight:700}
   label{font-size:11px;font-weight:700;color:var(--gray);display:block;margin-bottom:3px}
@@ -104,7 +105,7 @@
 <script>
 const supa = window.supabase.createClient('https://gbbjpltqmbhlfluqhrmg.supabase.co','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdiYmpwbHRxbWJobGZsdXFocm1nIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODMzNDY3ODAsImV4cCI6MjA5ODkyMjc4MH0.Gi3iw6IMyJ_6wrOG3WOcHPTW5Mo1IROTH3x_2qTyzrA');
 const TIPOS={trabalho:'Trabalho',folga:'Folga',fechado:'Fechado',meio:'Meio período',ferias:'Férias',afastado:'Afastado'};
-const DIAS=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'];
+const DIAS=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];   // semana começa no domingo
 let papel=null,cur=new Date(2026,11,1),dias=[],pessoas=[],infos=[],ausencias=[],vis='geral';
 const pad=n=>String(n).padStart(2,'0');
 const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
@@ -112,7 +113,7 @@ const key=(y,m,d)=>`${y}-${pad(m+1)}-${pad(d)}`;
 const parse=s=>new Date(s+'T00:00:00');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const hh=t=>t?t.replace(':','h').replace(/h00$/,'h'):'';
-const segunda=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
+const segunda=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-x.getDay());return x};   // início da semana = domingo
 const addDias=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const min=t=>{if(!t)return null;const[a,b]=t.split(':').map(Number);return a*60+b};
 const fmtMin=m=>`${Math.floor(m/60)}h${m%60?pad(m%60):''}`;
@@ -166,7 +167,7 @@ function render(){
 function htmlGeral(){
   const y=cur.getFullYear(),m=cur.getMonth(),hj=new Date();
   let h=DIAS.map(d=>`<div class="wd">${d}</div>`).join('');
-  const off=(new Date(y,m,1).getDay()+6)%7, tot=new Date(y,m+1,0).getDate();
+  const off=new Date(y,m,1).getDay(), tot=new Date(y,m+1,0).getDate();
   for(let i=0;i<off;i++) h+='<div class="day empty"></div>';
   for(let d=1;d<=tot;d++){
     const k=key(y,m,d);
@@ -235,7 +236,12 @@ function htmlPessoa(p){
 
 /* ---------- Editor de semana ---------- */
 function editSemana(p,sk){
-  const seg=parse(sk); let h=`<h2 style="margin:0 0 4px;font-family:'Space Grotesk'">${esc(p)} — semana de ${seg.getDate()}/${pad(seg.getMonth()+1)}</h2><p class="desc">Escolha o que acontece em cada dia. Dias deixados em "a definir" ficam em branco.</p>
+  const seg=parse(sk); let h=`<h2 style="margin:0 0 4px;font-family:'Space Grotesk'">${esc(p)} — semana de ${seg.getDate()}/${pad(seg.getMonth()+1)}</h2><p class="desc">Ajuste a semana inteira de uma vez no bloco abaixo, ou dia a dia na lista. Dias em "a definir" ficam em branco.</p>
+  <div style="background:var(--paper);border-radius:10px;padding:12px;margin-bottom:14px"><label>Mesmo horário para a semana toda</label>
+    <div class="ed" style="grid-template-columns:repeat(4,1fr)"><input id="aI" type="time" title="Entrada"><input id="aF" type="time" title="Saída"><input id="aAI" type="time" title="Almoço de"><input id="aAF" type="time" title="Almoço até"></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:12.5px;margin-top:4px">${DIAS.map((dn,i)=>`<label style="display:flex;gap:4px;align-items:center;margin:0;color:var(--ink);font-size:12.5px"><input type="checkbox" class="aDia" value="${i}" style="width:auto" ${i>0?'checked':''}>${dn}</label>`).join('')}
+    <button class="btn sec sm" onclick="atalhoSemana()">Aplicar aos dias marcados</button></div>
+    <p class="desc" style="margin:6px 0 0">Depois é só trocar o dia diferente (ex.: sexta → Folga) na lista e salvar.</p></div>
   <div class="ed only-h"><span></span><small>Situação</small><small>Entrada</small><small>Saída</small><small>Almoço de</small><small>até</small></div>`;
   for(let i=0;i<7;i++){
     const d=addDias(seg,i),k=ymd(d), r=dias.find(x=>x.data===k&&x.pessoa===p)||{}, g=dias.find(x=>x.data===k&&x.pessoa==='*');
@@ -243,13 +249,14 @@ function editSemana(p,sk){
       <select class="eT">${[['','A definir'],['trabalho','Trabalho'],['folga','Folga'],['ferias','Férias'],['afastado','Afastado']].map(([v,l])=>`<option value="${v}" ${(r.tipo||'')===v?'selected':''}>${l}</option>`).join('')}</select>
       <input class="eI" type="time" value="${r.inicio||''}"><input class="eF" type="time" value="${r.fim||''}"><input class="eAI" type="time" value="${r.almoco_inicio||''}"><input class="eAF" type="time" value="${r.almoco_fim||''}"></div>`;
   }
-  h+=`<div style="border-top:1px solid var(--line);margin-top:12px;padding-top:12px"><label>Atalho: preencher segunda a sexta como trabalho com</label>
-    <div class="ed" style="grid-template-columns:repeat(4,1fr) auto"><input id="aI" type="time" title="Entrada"><input id="aF" type="time" title="Saída"><input id="aAI" type="time" title="Almoço de"><input id="aAF" type="time" title="Almoço até"><button class="btn sec sm" onclick="atalhoSemana()">Aplicar</button></div></div>
+  h+=`
     <div style="display:flex;gap:8px;margin-top:14px"><button class="btn" onclick='salvaSemana(${JSON.stringify(p).replace(/'/g,"&#39;")})'>Salvar semana</button><button class="btn sec" onclick="fechar()">Cancelar</button></div>`;
   abrir(h);
 }
 function atalhoSemana(){
-  [...document.querySelectorAll('.ed[data-k]')].forEach((l,i)=>{ if(i>4) return;
+  if(!aI.value||!aF.value){alert('Informe entrada e saída.');return}
+  const dias=new Set([...document.querySelectorAll('.aDia:checked')].map(c=>+c.value));
+  [...document.querySelectorAll('.ed[data-k]')].forEach((l,i)=>{ if(!dias.has(i)) return;
     l.querySelector('.eT').value='trabalho'; l.querySelector('.eI').value=aI.value; l.querySelector('.eF').value=aF.value;
     l.querySelector('.eAI').value=aAI.value; l.querySelector('.eAF').value=aAF.value; });
 }
