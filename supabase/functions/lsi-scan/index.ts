@@ -100,6 +100,14 @@ Deno.serve(async (req: Request) => {
   if (!uid) return json({ erro: 'sem permissao' }, 403);
 
   let c: any; try { c = await req.json(); } catch { return json({ erro: 'json invalido' }, 400); }
+  if (c?.acao === 'saldo') {   // consulta gratuita: saldo da conta na DataForSEO
+    if (!DFS_LOGIN || !DFS_PASS) return json({ erro: 'credenciais não configuradas' }, 409);
+    const r = await fetch('https://api.dataforseo.com/v3/appendix/user_data', { headers: { Authorization: 'Basic ' + btoa(`${DFS_LOGIN}:${DFS_PASS}`) } });
+    const j: any = await r.json().catch(() => ({}));
+    const m = j?.tasks?.[0]?.result?.[0]?.money;
+    if (!r.ok || !m) return json({ erro: j?.tasks?.[0]?.status_message ?? `HTTP ${r.status}` }, 502);
+    return json({ saldo: Number(m.balance), gasto_total: Number(m.total ?? 0) });
+  }
   const lat = Number(c?.centro?.lat), lng = Number(c?.centro?.lng), n = Number(c?.n), d = Number(c?.d_km);
   const keyword = String(c?.keyword ?? '').trim(), profundidade = Number(c?.profundidade ?? 20), zoom = Number(c?.zoom ?? 15);
   if (!isFinite(lat) || !isFinite(lng) || ![3, 5, 7].includes(n) || !(d > 0 && d <= 20) || !keyword || !(profundidade >= 1 && profundidade <= 100) || !(zoom >= 3 && zoom <= 21))

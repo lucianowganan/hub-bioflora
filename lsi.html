@@ -58,7 +58,7 @@
 <div class="wrap">
   <header class="top">
     <div><h1>Local Intelligence <span class="muted" style="font-size:12px">· prova de conceito</span></h1><p>Ranking no Google Maps por grade geográfica — clique no mapa para escolher o centro</p></div>
-    <a href="index.html" class="btn sec">← Hub</a>
+    <div style="display:flex;gap:10px;align-items:center"><span id="saldo" class="muted" style="background:#fff;border:1px solid var(--line);border-radius:99px;padding:8px 14px;font-weight:700;color:var(--ink)">Saldo DataForSEO: …</span><a href="index.html" class="btn sec">← Hub</a></div>
   </header>
 
   <div class="panel">
@@ -120,6 +120,7 @@ async function init(){
   unidade=loc;
   if(unidade&&unidade.lat){definirCentro(unidade.lat,unidade.lng);mapa.setView([unidade.lat,unidade.lng],15)}
   await listarScans();
+  atualizarSaldo();
 }
 function definirCentro(lat,lng){
   document.getElementById('centro').value=lat.toFixed(6)+', '+lng.toFixed(6);
@@ -157,10 +158,16 @@ async function rodar(){
   const b=document.getElementById('bRodar'); b.disabled=true; b.textContent='Consultando o Google Maps…';
   try{
     const r=await chamar({acao:'rodar',...ultimoEst.cfg});
+    atualizarSaldo();
     toast(`Varredura ${r.status}: custo real US$ ${r.custo_real} (estimado ${r.custo_estimado})`);
     document.getElementById('est').style.display='none'; ultimoEst=null;
     await listarScans(r.scan_id);
   }catch(err){toast('Erro: '+err.message); b.disabled=false; b.textContent='Tentar de novo'}
+}
+async function atualizarSaldo(){
+  const el=document.getElementById('saldo');
+  try{ const r=await chamar({acao:'saldo'}); el.textContent='Saldo DataForSEO: US$ '+r.saldo.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+  catch(e){ el.textContent='Saldo DataForSEO: indisponível'; }
 }
 async function listarScans(abrir){
   const {data}=await supa.from('lsi_scans').select('*').order('criado_em',{ascending:false}).limit(50);
