@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Local Intelligence — Hub Bioflora</title>
+<link href="https://fonts.googleapis.com/css2?family=Maven+Pro:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="auth-guard.js"></script>
+<style>
+  :root{--burgundy:#8B1A3A;--tint:#F7E9EE;--ink:#2A2224;--paper:#FBF9F7;--line:#E7DFE0;--gray:#6E6266;
+    --r1:#1B6B3A;--r2:#5FB36B;--r4:#E8C547;--r6:#EE8A36;--r11:#D2453A;--nf:#A9A1A3}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:'Maven Pro',sans-serif}
+  .wrap{max-width:1250px;margin:0 auto;padding:30px 24px 80px}
+  header.top{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid var(--ink);padding-bottom:16px;margin-bottom:18px;flex-wrap:wrap;gap:12px}
+  h1{font-family:'Space Grotesk',sans-serif;font-size:22px;margin:0}
+  header p{margin:2px 0 0;font-size:12.5px;color:var(--gray)}
+  .btn{font:600 13px 'Maven Pro',sans-serif;padding:10px 16px;border-radius:8px;border:none;cursor:pointer;background:var(--burgundy);color:#fff;text-decoration:none;display:inline-block}
+  .btn.sec{background:#fff;color:var(--ink);border:1px solid var(--line)}
+  .btn.sm{padding:6px 11px;font-size:12px}
+  .btn:disabled{opacity:.5;cursor:default}
+  .panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px}
+  .panel h2{font-family:'Space Grotesk',sans-serif;font-size:15px;margin:0 0 10px}
+  label{font-size:11px;font-weight:700;color:var(--gray);display:block;margin-bottom:3px}
+  input,select{font:13px 'Maven Pro',sans-serif;padding:8px 10px;border:1.5px solid var(--line);border-radius:7px;width:100%}
+  .cfg{display:grid;grid-template-columns:2fr .6fr .7fr .7fr .6fr 1fr 1fr;gap:10px;align-items:end}
+  .lay{display:grid;grid-template-columns:1fr 380px;gap:14px}
+  #mapa{height:560px;border-radius:14px;border:1px solid var(--line);z-index:1}
+  .est{font-size:13px;line-height:1.6;background:var(--paper);border-radius:10px;padding:12px 14px;margin-top:12px;display:none}
+  .met{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+  .met div{background:var(--paper);border-radius:10px;padding:10px}
+  .met small{display:block;font-size:10.5px;font-weight:700;color:var(--gray);text-transform:uppercase}
+  .met b{font-family:'Space Grotesk',sans-serif;font-size:20px}
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  th,td{text-align:left;padding:6px 4px;border-bottom:1px solid var(--line)}
+  th{font-size:10.5px;color:var(--gray);text-transform:uppercase}
+  tr.sel td{background:var(--tint);font-weight:700}
+  tr.click{cursor:pointer}
+  .pin{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font:700 13px 'Space Grotesk';border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+  .pin.falha{background:#fff!important;color:var(--gray);border:2px dashed var(--gray)}
+  .pin.prev{background:var(--nf);opacity:.7;width:18px;height:18px}
+  .leg{display:flex;gap:10px;flex-wrap:wrap;font-size:11.5px;color:var(--gray);margin-top:8px}
+  .leg i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+  .aviso{background:#FBF1DD;border:1px solid #efd9a8;border-radius:10px;padding:10px 12px;font-size:12.5px;margin-bottom:10px}
+  .muted{color:var(--gray);font-size:12px}
+  #toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:#2A2224;color:#fff;padding:12px 20px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:2000}
+  #toast.on{opacity:1}
+  @media(max-width:980px){.lay{grid-template-columns:1fr}.cfg{grid-template-columns:1fr 1fr}#mapa{height:420px}}
+</style>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<script>document.write('<link rel="stylesheet" href="hub-tema.css?t='+Date.now()+'">');</script>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div><h1>Local Intelligence <span class="muted" style="font-size:12px">· prova de conceito</span></h1><p>Ranking no Google Maps por grade geográfica — clique no mapa para escolher o centro</p></div>
+    <a href="index.html" class="btn sec">← Hub</a>
+  </header>
+
+  <div class="panel">
+    <div class="cfg">
+      <div><label>Palavra-chave (exata)</label><input id="kw" value="farmácia de manipulação"></div>
+      <div><label>Pontos por lado (N)</label><select id="n"><option>3</option><option>5</option><option>7</option></select></div>
+      <div><label>Distância entre pontos (km)</label><input id="d" type="number" step="0.1" min="0.1" value="0.5"></div>
+      <div><label>Profundidade</label><input id="prof" type="number" min="1" max="100" value="20"></div>
+      <div><label>Zoom</label><input id="zoom" type="number" min="3" max="21" value="15"></div>
+      <div><label>Centro (lat, lng)</label><input id="centro" placeholder="clique no mapa"></div>
+      <div style="display:flex;gap:6px"><button class="btn sec" onclick="estimar()">Estimar custo</button></div>
+    </div>
+    <div class="est" id="est"></div>
+  </div>
+
+  <div class="lay">
+    <div>
+      <div id="mapa"></div>
+      <div class="leg"><span><i style="background:var(--r1)"></i>1º</span><span><i style="background:var(--r2)"></i>2º–3º</span><span><i style="background:var(--r4)"></i>4º–5º</span><span><i style="background:var(--r6)"></i>6º–10º</span><span><i style="background:var(--r11)"></i>&gt;10</span><span><i style="background:var(--nf)"></i>não encontrado</span><span><i style="border:2px dashed var(--gray)"></i>falha</span></div>
+    </div>
+    <div>
+      <div class="panel">
+        <h2>Varredura</h2>
+        <select id="selScan" onchange="abrirScan(this.value)"></select>
+        <p class="muted" id="scanInfo" style="margin:8px 0 0"></p>
+      </div>
+      <div class="panel" id="pNeg" style="display:none">
+        <h2>Exibindo no mapa</h2>
+        <div id="avisoUnidade"></div>
+        <select id="selNeg" onchange="selecionar(this.value)"></select>
+        <div class="met" id="met" style="margin-top:10px"></div>
+        <p class="muted" id="met2"></p>
+      </div>
+      <div class="panel" id="pPonto" style="display:none"><h2 id="pontoTit">Ponto</h2><div id="pontoLista"></div></div>
+      <div class="panel" id="pConc" style="display:none"><h2>Concorrentes nesta varredura</h2><div id="conc"></div></div>
+    </div>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script>
+const supa = window.supabase.createClient('https://gbbjpltqmbhlfluqhrmg.supabase.co','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdiYmpwbHRxbWJobGZsdXFocm1nIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODMzNDY3ODAsImV4cCI6MjA5ODkyMjc4MH0.Gi3iw6IMyJ_6wrOG3WOcHPTW5Mo1IROTH3x_2qTyzrA');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=(v,c=1)=>v==null||!isFinite(v)?'—':Number(v).toLocaleString('pt-BR',{maximumFractionDigits:c});
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),3000)}
+
+let mapa, camada, centroMk, unidade=null, scans=[], atual=null, negSel=null, ultimoEst=null;
+// dados da varredura aberta
+let P=[], R=[], NEG={};
+
+async function init(){
+  await requireRole(['chefia']);
+  mapa=L.map('mapa').setView([-22.4256,-45.4527],14);
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',{maxZoom:20,subdomains:'abcd',attribution:'&copy; OpenStreetMap &copy; CARTO'}).addTo(mapa);
+  camada=L.layerGroup().addTo(mapa);
+  mapa.on('click',e=>definirCentro(e.latlng.lat,e.latlng.lng));
+  const {data:loc}=await supa.from('lsi_locations').select('*').eq('nome','Matriz').maybeSingle();
+  unidade=loc;
+  if(unidade&&unidade.lat){definirCentro(unidade.lat,unidade.lng);mapa.setView([unidade.lat,unidade.lng],15)}
+  await listarScans();
+}
+function definirCentro(lat,lng){
+  document.getElementById('centro').value=lat.toFixed(6)+', '+lng.toFixed(6);
+  if(centroMk) centroMk.remove();
+  centroMk=L.marker([lat,lng],{title:'Centro da grade'}).addTo(mapa);
+  document.getElementById('est').style.display='none'; ultimoEst=null;
+}
+function lerCfg(){
+  const [lat,lng]=(document.getElementById('centro').value||'').split(',').map(Number);
+  return {centro:{lat,lng},n:+document.getElementById('n').value,d_km:+document.getElementById('d').value,keyword:document.getElementById('kw').value.trim(),profundidade:+document.getElementById('prof').value,zoom:+document.getElementById('zoom').value};
+}
+async function chamar(body){
+  const {data,error}=await supa.functions.invoke('lsi-scan',{body});
+  if(error){let m=error.message;try{const j=await error.context.json();m=j.erro||m}catch(e){} throw new Error(m)}
+  return data;
+}
+async function estimar(){
+  const c=lerCfg();
+  if(!isFinite(c.centro.lat)){toast('Clique no mapa para escolher o centro');return}
+  if(!c.keyword){toast('Informe a palavra-chave');return}
+  try{
+    const r=await chamar({acao:'estimar',...c}); ultimoEst={cfg:c,r};
+    camada.clearLayers();
+    r.pontos.forEach(p=>L.marker([p.lat,p.lng],{icon:L.divIcon({className:'',html:'<div class="pin prev"></div>',iconSize:[18,18]})}).addTo(camada));
+    const e=document.getElementById('est'); e.style.display='block';
+    e.innerHTML=`<b>${r.buscas} buscas</b> (${c.n}×${c.n}) · extensão ${fmt(r.extensao_km,2)} km · raio ${fmt(r.raio_km,2)} km · profundidade ${c.profundidade}<br>
+      Custo estimado: <b>US$ ${r.custo_estimado.toFixed(4)}</b> (US$ ${r.custo_unitario} por busca, modo ao vivo) · consumo do mês: US$ ${r.consumo_mes.toFixed(4)} de US$ ${r.limite_mensal}<br>
+      ${r.cabe?`<button class="btn" style="margin-top:8px" id="bRodar" onclick="rodar()">Confirmar e rodar — US$ ${r.custo_estimado.toFixed(4)}</button>`:'<b style="color:#B4472F">Passaria do limite mensal — não é possível rodar.</b>'}`;
+  }catch(err){toast('Erro: '+err.message)}
+}
+async function rodar(){
+  if(!ultimoEst) return;
+  const b=document.getElementById('bRodar'); b.disabled=true; b.textContent='Consultando o Google Maps…';
+  try{
+    const r=await chamar({acao:'rodar',...ultimoEst.cfg});
+    toast(`Varredura ${r.status}: custo real US$ ${r.custo_real} (estimado ${r.custo_estimado})`);
+    document.getElementById('est').style.display='none'; ultimoEst=null;
+    await listarScans(r.scan_id);
+  }catch(err){toast('Erro: '+err.message); b.disabled=false; b.textContent='Tentar de novo'}
+}
+async function listarScans(abrir){
+  const {data}=await supa.from('lsi_scans').select('*').order('criado_em',{ascending:false}).limit(50);
+  scans=data||[];
+  const s=document.getElementById('selScan');
+  s.innerHTML=scans.length?scans.map(x=>`<option value="${x.id}">${new Date(x.criado_em).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})} · "${esc(x.config.keyword)}" ${x.config.n}×${x.config.n} · ${x.status}</option>`).join(''):'<option value="">Nenhuma varredura ainda</option>';
+  if(abrir) s.value=abrir;
+  if(scans.length) abrirScan(s.value);
+}
+async function abrirScan(id){
+  atual=scans.find(x=>x.id===id); if(!atual) return;
+  const c=atual.config;
+  document.getElementById('scanInfo').innerHTML=`Centro ${c.centro.lat.toFixed(5)}, ${c.centro.lng.toFixed(5)} · ${c.n}×${c.n}, ${c.d_km} km · profundidade ${c.profundidade} · zoom ${c.zoom}<br>Custo estimado US$ ${atual.custo_estimado} · real US$ ${atual.custo_real??'—'}`;
+  const {data:pts}=await supa.from('lsi_scan_points').select('id,i,j,lat,lng,status,erro').eq('scan_id',id);
+  P=pts||[];
+  const {data:res}=await supa.from('lsi_point_results').select('point_id,posicao,nota,avaliacoes,categoria,business_id').in('point_id',P.map(p=>p.id));
+  R=res||[];
+  const ids=[...new Set(R.map(r=>r.business_id))];
+  const {data:negs}=ids.length?await supa.from('lsi_businesses').select('id,place_id,cid,nome,categoria,endereco,lat,lng').in('id',ids):{data:[]};
+  NEG={}; (negs||[]).forEach(n=>NEG[n.id]=n);
+  // negócio padrão: a unidade (place_id) ou nenhum
+  const doUnidade=unidade&&unidade.place_id?Object.values(NEG).find(n=>n.place_id===unidade.place_id):null;
+  negSel=doUnidade?doUnidade.id:null;
+  renderAvisoUnidade(doUnidade);
+  renderTudo();
+}
+function renderAvisoUnidade(doUnidade){
+  const el=document.getElementById('avisoUnidade');
+  if(unidade&&unidade.place_id){el.innerHTML=doUnidade?'':'<div class="aviso">A Bioflora (pelo place_id cadastrado) não apareceu em nenhum ponto desta varredura.</div>';return}
+  const sug=Object.values(NEG).filter(n=>/bioflora/i.test(n.nome));
+  el.innerHTML=`<div class="aviso"><b>Qual destes é a Bioflora (Matriz)?</b> Confirme uma vez; depois a identificação é sempre pelo place_id.<br>${
+    sug.length?sug.map(n=>`<div style="margin-top:6px">${esc(n.nome)} — <span class="muted">${esc(n.endereco||'')} · place_id ${esc(n.place_id||'(sem)')}</span> <button class="btn sm" onclick="confirmarUnidade('${n.id}')">É a Matriz</button></div>`).join(''):'Nenhum resultado com "Bioflora" no nome — escolha na lista abaixo e use o botão.'}
+    <div style="margin-top:6px"><button class="btn sec sm" onclick="confirmarUnidade(negSel)">Confirmar o selecionado como Matriz</button></div></div>`;
+}
+async function confirmarUnidade(bid){
+  const n=NEG[bid]; if(!n){toast('Selecione um negócio na lista');return}
+  if(!n.place_id){toast('Esse resultado veio sem place_id — escolha outro');return}
+  if(!confirm(`Confirmar "${n.nome}" (${n.endereco||''}) como a Matriz da Bioflora?`))return;
+  const {error}=await supa.from('lsi_locations').update({place_id:n.place_id,cid:n.cid,lat:n.lat,lng:n.lng}).eq('id',unidade.id);
+  if(error){toast('Erro: '+error.message);return}
+  unidade={...unidade,place_id:n.place_id,cid:n.cid,lat:n.lat,lng:n.lng};
+  negSel=bid; renderAvisoUnidade(n); renderTudo(); toast('Matriz confirmada pelo place_id ✓');
+}
+function selecionar(id){negSel=id||null;renderTudo()}
+
+/* ---------- métricas (V = pontos válidos; P = profundidade) ---------- */
+function metricas(bid){
+  const val=P.filter(p=>p.status==='ok'), V=val.length, prof=atual.config.profundidade;
+  const pos=val.map(p=>{const r=R.find(x=>x.point_id===p.id&&x.business_id===bid);return r?r.posicao:null});
+  const ach=pos.filter(x=>x!=null), E=ach.length;
+  const pct=k=>V?pos.filter(x=>x!=null&&x<=k).length/V*100:null;
+  return {V,E,falhas:P.length-V,
+    arp:E?ach.reduce((a,b)=>a+b,0)/E:null,
+    atrp:V?(ach.reduce((a,b)=>a+b,0)+(V-E)*(prof+1))/V:null,
+    solv:pct(3),p1:pct(1),p3:pct(3),p5:pct(5),p10:pct(10)};
+}
+const corPos=p=>p==null?'var(--nf)':p===1?'var(--r1)':p<=3?'var(--r2)':p<=5?'var(--r4)':p<=10?'var(--r6)':'var(--r11)';
+
+function renderTudo(){
+  const lista=Object.values(NEG).map(n=>({n,m:metricas(n.id)})).sort((a,b)=>(a.m.atrp??99)-(b.m.atrp??99));
+  // seletor
+  document.getElementById('pNeg').style.display='block';
+  document.getElementById('selNeg').innerHTML='<option value="">— escolha um estabelecimento —</option>'+lista.map(({n,m})=>`<option value="${n.id}" ${n.id===negSel?'selected':''}>${esc(n.nome)} (${m.E}/${m.V})${unidade&&n.place_id===unidade.place_id?' · BIOFLORA':''}</option>`).join('');
+  // mapa
+  camada.clearLayers();
+  P.forEach(p=>{
+    const r=negSel?R.find(x=>x.point_id===p.id&&x.business_id===negSel):null;
+    const pos=r?r.posicao:null;
+    const html=p.status!=='ok'?'<div class="pin falha">!</div>':`<div class="pin" style="background:${negSel?corPos(pos):'var(--nf)'}">${negSel?(pos??'—'):''}</div>`;
+    L.marker([p.lat,p.lng],{icon:L.divIcon({className:'',html,iconSize:[30,30]})}).on('click',()=>abrirPonto(p)).addTo(camada);
+  });
+  if(P.length) mapa.fitBounds(L.latLngBounds(P.map(p=>[p.lat,p.lng])).pad(0.35));
+  // métricas
+  const m=negSel?metricas(negSel):null;
+  document.getElementById('met').innerHTML=m?`<div><small>ARP</small><b>${fmt(m.arp)}</b></div><div><small>ATRP</small><b>${fmt(m.atrp)}</b></div><div><small>SoLV</small><b>${fmt(m.solv,0)}%</b></div>`:'';
+  document.getElementById('met2').innerHTML=m?`Encontrado em <b>${m.E} de ${m.V}</b> pontos válidos${m.falhas?` (${m.falhas} falha${m.falhas>1?'s':''}, fora do cálculo)`:''} · 1º ${fmt(m.p1,0)}% · top 3 ${fmt(m.p3,0)}% · top 5 ${fmt(m.p5,0)}% · top 10 ${fmt(m.p10,0)}%`:'Escolha um estabelecimento para colorir o mapa.';
+  // concorrentes
+  document.getElementById('pConc').style.display='block';
+  document.getElementById('conc').innerHTML=`<p class="muted" style="margin:0 0 6px">${lista.length} estabelecimentos distintos · clique para exibir no mapa</p><table><tr><th>Nome</th><th>Achado</th><th>ARP</th><th>ATRP</th><th>SoLV</th></tr>${
+    lista.map(({n,m})=>`<tr class="click ${n.id===negSel?'sel':''}" onclick="selecionar('${n.id}')"><td>${esc(n.nome)}${unidade&&n.place_id===unidade.place_id?' <b style="color:var(--burgundy)">· Bioflora</b>':''}</td><td>${m.E}/${m.V}</td><td>${fmt(m.arp)}</td><td>${fmt(m.atrp)}</td><td>${fmt(m.solv,0)}%</td></tr>`).join('')}</table>`;
+}
+function abrirPonto(p){
+  const rs=R.filter(r=>r.point_id===p.id).sort((a,b)=>a.posicao-b.posicao);
+  document.getElementById('pPonto').style.display='block';
+  document.getElementById('pontoTit').textContent=`Ponto linha ${p.i+1}, coluna ${p.j+1}`;
+  document.getElementById('pontoLista').innerHTML=p.status!=='ok'?`<p class="muted">Falha na consulta: ${esc(p.erro||'')}</p>`:
+    `<p class="muted" style="margin:0 0 6px">${p.lat.toFixed(5)}, ${p.lng.toFixed(5)} · ${rs.length} resultados</p><table><tr><th>#</th><th>Nome</th><th>Nota</th><th>Aval.</th><th>Categoria</th></tr>${
+    rs.map(r=>{const n=NEG[r.business_id]||{};return `<tr class="click ${r.business_id===negSel?'sel':''}" onclick="selecionar('${r.business_id}')"><td>${r.posicao}</td><td>${esc(n.nome)}</td><td>${r.nota??'—'}</td><td>${r.avaliacoes??'—'}</td><td>${esc(r.categoria||'')}</td></tr>`}).join('')}</table>`;
+}
+init();
+</script>
+<script>(function(){var s=document.createElement("script");s.src="hub-sidebar.js?t="+Date.now();document.body.appendChild(s);})();</script>
+</body>
+</html>
