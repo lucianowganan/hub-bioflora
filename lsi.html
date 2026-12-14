@@ -112,7 +112,8 @@ let P=[], R=[], NEG={};
 async function init(){
   await requireRole(['chefia']);
   mapa=L.map('mapa').setView([-22.4256,-45.4527],14);
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',{maxZoom:20,subdomains:'abcd',attribution:'&copy; OpenStreetMap &copy; CARTO'}).addTo(mapa);
+  // prova de conceito: tiles do OpenStreetMap (uso leve e interno). No MVP trocar por MapTiler com chave restrita ao domínio.
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'}).addTo(mapa);
   camada=L.layerGroup().addTo(mapa);
   mapa.on('click',e=>definirCentro(e.latlng.lat,e.latlng.lng));
   const {data:loc}=await supa.from('lsi_locations').select('*').eq('nome','Matriz').maybeSingle();
@@ -137,7 +138,7 @@ async function chamar(body){
 }
 async function estimar(){
   const c=lerCfg();
-  if(!isFinite(c.centro.lat)){toast('Clique no mapa para escolher o centro');return}
+  if(!document.getElementById('centro').value.trim()||!isFinite(c.centro.lat)||!isFinite(c.centro.lng)){toast('Clique no mapa para escolher o centro da grade');return}
   if(!c.keyword){toast('Informe a palavra-chave');return}
   try{
     const r=await chamar({acao:'estimar',...c}); ultimoEst={cfg:c,r};
