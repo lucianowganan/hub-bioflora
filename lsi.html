@@ -172,6 +172,7 @@ async function listarScans(abrir){
 }
 async function abrirScan(id){
   atual=scans.find(x=>x.id===id); if(!atual) return;
+  document.getElementById('pPonto').style.display='none';   // o ponto aberto era de outra varredura
   const c=atual.config;
   document.getElementById('scanInfo').innerHTML=`Centro ${c.centro.lat.toFixed(5)}, ${c.centro.lng.toFixed(5)} · ${c.n}×${c.n}, ${c.d_km} km · profundidade ${c.profundidade} · zoom ${c.zoom}<br>Custo estimado US$ ${atual.custo_estimado} · real US$ ${atual.custo_real??'—'}`;
   const {data:pts}=await supa.from('lsi_scan_points').select('id,i,j,lat,lng,status,erro').eq('scan_id',id);
