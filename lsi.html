@@ -11,44 +11,57 @@
 <script src="auth-guard.js"></script>
 <style>
   :root{--burgundy:#8B1A3A;--tint:#F7E9EE;--ink:#2A2224;--paper:#FBF9F7;--line:#E7DFE0;--gray:#6E6266;
-    --r1:#1B6B3A;--r2:#5FB36B;--r4:#E8C547;--r6:#EE8A36;--r11:#D2453A;--nf:#A9A1A3}
+    --r1:#1B6B3A;--r2:#5FB36B;--r4:#E8C547;--r6:#EE8A36;--r11:#D2453A;--nf:#A9A1A3;--up:#1B6B3A;--down:#D2453A}
   *{box-sizing:border-box}
   body{margin:0;background:var(--paper);color:var(--ink);font-family:'Maven Pro',sans-serif}
-  .wrap{max-width:1250px;margin:0 auto;padding:30px 24px 80px}
-  header.top{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid var(--ink);padding-bottom:16px;margin-bottom:18px;flex-wrap:wrap;gap:12px}
+  .wrap{max-width:1280px;margin:0 auto;padding:28px 24px 80px}
+  header.top{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid var(--ink);padding-bottom:14px;margin-bottom:14px;flex-wrap:wrap;gap:12px}
   h1{font-family:'Space Grotesk',sans-serif;font-size:22px;margin:0}
   header p{margin:2px 0 0;font-size:12.5px;color:var(--gray)}
-  .btn{font:600 13px 'Maven Pro',sans-serif;padding:10px 16px;border-radius:8px;border:none;cursor:pointer;background:var(--burgundy);color:#fff;text-decoration:none;display:inline-block}
+  .btn{font:600 13px 'Maven Pro',sans-serif;padding:9px 15px;border-radius:8px;border:none;cursor:pointer;background:var(--burgundy);color:#fff;text-decoration:none;display:inline-block}
   .btn.sec{background:#fff;color:var(--ink);border:1px solid var(--line)}
-  .btn.sm{padding:6px 11px;font-size:12px}
+  .btn.sm{padding:5px 10px;font-size:12px}
   .btn:disabled{opacity:.5;cursor:default}
-  .panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px}
+  .chip{background:#fff;border:1px solid var(--line);border-radius:99px;padding:7px 13px;font-weight:700;font-size:12.5px}
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+  .tab{font:600 13px 'Maven Pro';padding:8px 14px;border-radius:99px;border:1px solid var(--line);background:#fff;cursor:pointer;color:var(--ink)}
+  .tab.on{background:var(--burgundy);color:#fff;border-color:var(--burgundy)}
+  .panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
   .panel h2{font-family:'Space Grotesk',sans-serif;font-size:15px;margin:0 0 10px}
   label{font-size:11px;font-weight:700;color:var(--gray);display:block;margin-bottom:3px}
-  input,select{font:13px 'Maven Pro',sans-serif;padding:8px 10px;border:1.5px solid var(--line);border-radius:7px;width:100%}
-  .cfg{display:grid;grid-template-columns:2fr .6fr .7fr .7fr .6fr 1fr 1fr;gap:10px;align-items:end}
-  .lay{display:grid;grid-template-columns:1fr 380px;gap:14px}
-  #mapa{height:560px;border-radius:14px;border:1px solid var(--line);z-index:1}
-  .est{font-size:13px;line-height:1.6;background:var(--paper);border-radius:10px;padding:12px 14px;margin-top:12px;display:none}
-  .met{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
-  .met div{background:var(--paper);border-radius:10px;padding:10px}
+  input,select,textarea{font:13px 'Maven Pro',sans-serif;padding:8px 10px;border:1.5px solid var(--line);border-radius:7px;width:100%}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+  .row>div{flex:1;min-width:130px}
+  .lay{display:grid;grid-template-columns:1fr 390px;gap:14px}
+  .mapa{height:560px;border-radius:14px;border:1px solid var(--line);z-index:1}
+  .met{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px}
+  .met div{background:var(--paper);border-radius:10px;padding:9px}
   .met small{display:block;font-size:10.5px;font-weight:700;color:var(--gray);text-transform:uppercase}
-  .met b{font-family:'Space Grotesk',sans-serif;font-size:20px}
+  .met b{font-family:'Space Grotesk',sans-serif;font-size:19px}
   table{width:100%;border-collapse:collapse;font-size:12.5px}
-  th,td{text-align:left;padding:6px 4px;border-bottom:1px solid var(--line)}
+  th,td{text-align:left;padding:6px 5px;border-bottom:1px solid var(--line);vertical-align:top}
   th{font-size:10.5px;color:var(--gray);text-transform:uppercase}
   tr.sel td{background:var(--tint);font-weight:700}
   tr.click{cursor:pointer}
-  .pin{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font:700 13px 'Space Grotesk';border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+  .pin{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font:700 12px 'Space Grotesk';border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35)}
   .pin.falha{background:#fff!important;color:var(--gray);border:2px dashed var(--gray)}
-  .pin.prev{background:var(--nf);opacity:.7;width:18px;height:18px}
+  .pin.prev{background:var(--nf);opacity:.7;width:16px;height:16px}
   .leg{display:flex;gap:10px;flex-wrap:wrap;font-size:11.5px;color:var(--gray);margin-top:8px}
   .leg i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:4px;vertical-align:-1px}
   .aviso{background:#FBF1DD;border:1px solid #efd9a8;border-radius:10px;padding:10px 12px;font-size:12.5px;margin-bottom:10px}
+  .info{background:#E7EFF5;border:1px solid #c9dbe8;border-radius:10px;padding:10px 12px;font-size:12.5px;margin-bottom:10px}
   .muted{color:var(--gray);font-size:12px}
-  #toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:#2A2224;color:#fff;padding:12px 20px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:2000}
+  .hide{display:none}
+  .kwg{border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:8px}
+  .kwg label.kw{display:inline-flex;gap:5px;align-items:center;font-size:12.5px;color:var(--ink);font-weight:500;margin:4px 12px 4px 0}
+  .kwg input[type=checkbox]{width:auto}
+  #toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:#2A2224;color:#fff;padding:12px 20px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:3000;max-width:90vw}
   #toast.on{opacity:1}
-  @media(max-width:980px){.lay{grid-template-columns:1fr}.cfg{grid-template-columns:1fr 1fr}#mapa{height:420px}}
+  #mod{position:fixed;inset:0;background:rgba(0,0,0,.4);display:none;align-items:center;justify-content:center;z-index:2000;padding:16px}
+  #mod .box{background:#fff;border-radius:14px;padding:20px;width:100%;max-width:640px;max-height:92vh;overflow:auto}
+  .star{cursor:pointer;font-size:16px;color:#c9b8bc}.star.on{color:#E0A100}
+  svg text{font-family:'Maven Pro',sans-serif}
+  @media(max-width:1000px){.lay{grid-template-columns:1fr}.mapa{height:420px}}
 </style>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="manifest" href="manifest.webmanifest">
@@ -57,208 +70,565 @@
 <body>
 <div class="wrap">
   <header class="top">
-    <div><h1>Local Intelligence <span class="muted" style="font-size:12px">· prova de conceito</span></h1><p>Ranking no Google Maps por grade geográfica — clique no mapa para escolher o centro</p></div>
-    <div style="display:flex;gap:10px;align-items:center"><span id="saldo" class="muted" style="background:#fff;border:1px solid var(--line);border-radius:99px;padding:8px 14px;font-weight:700;color:var(--ink)">Saldo DataForSEO: …</span><a href="index.html" class="btn sec">← Hub</a></div>
+    <div><h1>Local Intelligence</h1><p>Ranking da Bioflora e dos concorrentes no Google Maps, ponto a ponto</p></div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="chip" id="saldo">Saldo DataForSEO: …</span><span class="chip" id="consumo">Mês: …</span><a href="index.html" class="btn sec">← Hub</a></div>
   </header>
+  <div id="filaAviso"></div>
+  <div class="tabs" id="tabs"></div>
 
-  <div class="panel">
-    <div class="cfg">
-      <div><label>Palavra-chave (exata)</label><input id="kw" value="farmácia de manipulação"></div>
-      <div><label>Pontos por lado (N)</label><select id="n"><option>3</option><option>5</option><option>7</option></select></div>
-      <div><label>Distância entre pontos (km)</label><input id="d" type="number" step="0.1" min="0.1" value="0.5"></div>
-      <div><label title="Até que posição da lista ler em cada ponto">Profundidade (posições)</label><input id="prof" type="number" min="10" max="100" value="20"></div>
-      <div><label title="Tamanho da área do mapa: 10 = cidade inteira, 13 = bairro, 15+ = poucos quarteirões">Zoom do mapa (11 a 15)</label><input id="zoom" type="number" min="11" max="15" value="13"></div>
-      <div><label>Centro (lat, lng)</label><input id="centro" placeholder="clique no mapa"></div>
-      <div style="display:flex;gap:6px"><button class="btn sec" onclick="estimar()">Estimar custo</button></div>
+  <!-- ===== PAINEL ===== -->
+  <section id="t-painel">
+    <div class="panel"><div class="row">
+      <div><label>Área</label><select id="fArea" onchange="filtrarScans()"></select></div>
+      <div><label>Palavra-chave</label><select id="fKw" onchange="filtrarScans()"></select></div>
+      <div style="flex:2"><label>Varredura</label><select id="selScan" onchange="abrirScan(this.value)"></select></div>
+    </div><p class="muted" id="scanInfo" style="margin:8px 0 0"></p></div>
+    <div class="lay">
+      <div>
+        <div class="row" style="margin-bottom:8px"><div style="flex:0 0 auto"><label>Cor dos pontos</label>
+          <select id="modoCor" onchange="renderTudo()"><option value="pos">Posição do estabelecimento escolhido</option><option value="dom">Dominância (quem está em 1º)</option></select></div></div>
+        <div id="mapa" class="mapa"></div>
+        <div class="leg" id="legenda"></div>
+      </div>
+      <div>
+        <div class="panel" id="pNeg"><h2>Exibindo no mapa</h2><div id="avisoUnidade"></div>
+          <select id="selNeg" onchange="selecionar(this.value)"></select>
+          <div class="met" id="met" style="margin-top:10px"></div><p class="muted" id="met2"></p></div>
+        <div class="panel hide" id="pPonto"><h2 id="pontoTit">Ponto</h2><div id="pontoLista"></div></div>
+        <div class="panel" id="pConc"><h2>Estabelecimentos nesta varredura</h2><div id="conc"></div></div>
+      </div>
     </div>
-    <div class="est" id="est"></div>
-  </div>
+  </section>
 
-  <div class="lay">
-    <div>
-      <div id="mapa"></div>
-      <div class="leg"><span><i style="background:var(--r1)"></i>1º</span><span><i style="background:var(--r2)"></i>2º–3º</span><span><i style="background:var(--r4)"></i>4º–5º</span><span><i style="background:var(--r6)"></i>6º–10º</span><span><i style="background:var(--r11)"></i>&gt;10</span><span><i style="background:var(--nf)"></i>não encontrado</span><span><i style="border:2px dashed var(--gray)"></i>falha</span></div>
-    </div>
-    <div>
-      <div class="panel">
-        <h2>Varredura</h2>
-        <select id="selScan" onchange="abrirScan(this.value)"></select>
-        <p class="muted" id="scanInfo" style="margin:8px 0 0"></p>
+  <!-- ===== NOVA VARREDURA ===== -->
+  <section id="t-nova" class="hide">
+    <div class="panel"><h2>Nova varredura</h2>
+      <div class="row">
+        <div style="flex:2"><label>Área salva</label><select id="nArea"></select></div>
+        <div><label>Modo</label><select id="nModo"><option value="standard">Fila (Standard) — US$ 0,0006 por busca, fica pronta em minutos</option><option value="live">Ao vivo — US$ 0,002 por busca, na hora (até 100)</option></select></div>
+        <div><label>Consultar como</label><select id="nDisp"><option value="desktop">Computador</option><option value="mobile">Celular (teste)</option></select></div>
       </div>
-      <div class="panel" id="pNeg" style="display:none">
-        <h2>Exibindo no mapa</h2>
-        <div id="avisoUnidade"></div>
-        <select id="selNeg" onchange="selecionar(this.value)"></select>
-        <div class="met" id="met" style="margin-top:10px"></div>
-        <p class="muted" id="met2"></p>
-      </div>
-      <div class="panel" id="pPonto" style="display:none"><h2 id="pontoTit">Ponto</h2><div id="pontoLista"></div></div>
-      <div class="panel" id="pConc" style="display:none"><h2>Concorrentes nesta varredura</h2><div id="conc"></div></div>
+      <label style="margin-top:12px">Palavras-chave (cada uma vira uma varredura)</label>
+      <div id="nKws"></div>
+      <div style="display:flex;gap:8px;margin-top:10px"><button class="btn sec" onclick="estimarNova()">Estimar custo</button></div>
+      <div id="nEst" class="info hide" style="margin-top:12px"></div>
     </div>
-  </div>
+  </section>
+
+  <!-- ===== COMPARAR ===== -->
+  <section id="t-comparar" class="hide">
+    <div class="panel"><h2>Duas varreduras lado a lado</h2>
+      <div class="row">
+        <div style="flex:2"><label>Varredura A (antes)</label><select id="cA"></select></div>
+        <div style="flex:2"><label>Varredura B (depois)</label><select id="cB"></select></div>
+        <div><label>Estabelecimento</label><select id="cNeg"></select></div>
+        <div style="flex:0 0 auto"><button class="btn" onclick="compararDuas()">Comparar</button></div>
+      </div>
+      <div id="cRes" style="margin-top:12px"></div>
+      <div id="mapaComp" class="mapa hide" style="height:460px;margin-top:10px"></div>
+    </div>
+    <div class="panel"><h2>Resumo por período</h2>
+      <p class="muted" style="margin:0 0 8px">Usa a varredura mais recente de cada área × palavra dentro do período. Compare áreas entre si, grupos de palavras, ou a Bioflora contra um concorrente.</p>
+      <div class="row">
+        <div><label>De</label><input id="pDe" type="date"></div><div><label>Até</label><input id="pAte" type="date"></div>
+        <div><label>Agrupar por</label><select id="pGrupo"><option value="area">Área</option><option value="tipo">Tipo de área (bairro/cidade/região)</option><option value="grupo">Grupo de palavras</option><option value="kw">Palavra-chave</option></select></div>
+        <div><label>Estabelecimento</label><select id="rNeg"></select></div>
+        <div><label>Contra (opcional)</label><select id="rNeg2"></select></div>
+        <div style="flex:0 0 auto"><button class="btn" onclick="resumoPeriodo()">Calcular</button></div>
+      </div>
+      <div id="pRes" style="margin-top:12px"></div>
+    </div>
+    <div class="panel"><h2>Linha do tempo</h2>
+      <div class="row"><div><label>Área</label><select id="lArea"></select></div><div><label>Palavra-chave</label><select id="lKw"></select></div>
+        <div><label>Estabelecimento</label><select id="lNeg"></select></div><div style="flex:0 0 auto"><button class="btn" onclick="linhaTempo()">Mostrar</button></div></div>
+      <div id="lRes" style="margin-top:12px"></div>
+    </div>
+  </section>
+
+  <!-- ===== ÁREAS ===== -->
+  <section id="t-areas" class="hide">
+    <div class="lay">
+      <div><div id="mapaArea" class="mapa"></div><p class="muted">Clique no mapa para definir o centro da área. A grade aparece em cinza.</p></div>
+      <div>
+        <div class="panel"><h2 id="aTit">Nova área</h2>
+          <input type="hidden" id="aId">
+          <label>Nome</label><input id="aNome" placeholder="Ex.: Centro 9×9 0,5 km">
+          <div class="row" style="margin-top:8px"><div><label>Tipo</label><select id="aTipo"><option value="bairro">Bairro</option><option value="cidade">Cidade</option><option value="regiao">Região</option></select></div>
+            <div><label>Pontos por lado (N)</label><select id="aN" onchange="prevArea()"></select></div></div>
+          <div class="row" style="margin-top:8px"><div><label>Definir por</label><select id="aPor" onchange="prevArea()"><option value="d">Distância entre pontos</option><option value="r">Raio (centro até a borda)</option></select></div>
+            <div><label id="aValL">Distância (km)</label><input id="aVal" type="number" step="0.1" min="0.1" value="0.5" oninput="prevArea()"></div></div>
+          <div class="row" style="margin-top:8px"><div><label>Zoom (11–15)</label><input id="aZoom" type="number" min="11" max="15" value="13"></div>
+            <div><label>Profundidade (10–100)</label><input id="aProf" type="number" min="10" max="100" value="20"></div></div>
+          <label style="margin-top:8px">Centro</label><input id="aCentro" placeholder="clique no mapa" readonly>
+          <div class="info" id="aPrev" style="margin-top:10px">—</div>
+          <div style="display:flex;gap:8px"><button class="btn" onclick="salvarArea()">Salvar área</button><button class="btn sec" onclick="limparArea()">Limpar</button></div>
+          <p class="muted" style="margin:8px 0 0">Editar uma área vale só para as próximas varreduras; as antigas guardam a configuração que usaram.</p>
+        </div>
+        <div class="panel"><h2>Áreas salvas</h2><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="aArq" style="width:auto" onchange="renderAreas()"> mostrar arquivadas</label><div id="aLista"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== PALAVRAS ===== -->
+  <section id="t-palavras" class="hide">
+    <div class="panel"><h2>Nova palavra-chave</h2>
+      <p class="muted" style="margin:0 0 8px">Escreva exatamente como o cliente busca. Variações de escrita e acento ("farmacia manipulacao itajuba" × "Farmácia de manipulação em Itajubá") são palavras separadas.</p>
+      <div class="row"><div style="flex:2"><label>Texto exato</label><input id="kTexto"></div>
+        <div><label>Grupo</label><select id="kGrupo"></select></div>
+        <div><label>Prioridade</label><select id="kPri"><option value="1">Alta</option><option value="2" selected>Média</option><option value="3">Baixa</option></select></div>
+        <div style="flex:0 0 auto"><button class="btn" onclick="salvarKw()">Adicionar</button></div></div>
+    </div>
+    <div class="panel"><h2>Grupos</h2><div class="row"><div style="flex:2"><input id="gNome" placeholder="Novo grupo (ex.: Veterinária)"></div><div style="flex:0 0 auto"><button class="btn sec" onclick="salvarGrupo()">Criar grupo</button></div></div><div id="gLista" style="margin-top:10px"></div></div>
+    <div class="panel"><h2>Palavras cadastradas</h2><div id="kLista"></div></div>
+  </section>
+
+  <!-- ===== CONCORRENTES ===== -->
+  <section id="t-concorrentes" class="hide">
+    <div class="panel"><h2>Estabelecimentos encontrados</h2>
+      <p class="muted" style="margin:0 0 8px">★ = acompanhar sempre (aparece nos relatórios mesmo quando some de uma varredura). "Juntar" une dois perfis do mesmo estabelecimento; a identificação continua pelo place_id — nunca pelo nome.</p>
+      <input id="bBusca" placeholder="Filtrar por nome…" oninput="renderNegocios()" style="margin-bottom:8px"><div id="bLista"></div></div>
+  </section>
+
+  <!-- ===== AÇÕES ===== -->
+  <section id="t-acoes" class="hide">
+    <div class="panel"><h2>Registrar ação de marketing</h2>
+      <div class="row"><div><label>Data</label><input id="mData" type="date"></div><div><label>Unidade</label><select id="mLoc"></select></div>
+        <div style="flex:3"><label>O que foi feito no perfil do Google</label><input id="mDesc" placeholder="Ex.: fotos novas, resposta a avaliações, post de oferta"></div>
+        <div style="flex:0 0 auto"><button class="btn" onclick="salvarAcao()">Registrar</button></div></div>
+      <p class="muted" style="margin:8px 0 0">As ações aparecem na linha do tempo. Atenção: coincidência no tempo não prova que a ação causou a mudança no ranking.</p></div>
+    <div class="panel"><h2>Ações registradas</h2><div id="mLista"></div></div>
+  </section>
+
+  <!-- ===== UNIDADES E CUSTO ===== -->
+  <section id="t-config" class="hide">
+    <div class="panel"><h2>Unidades</h2><div id="uLista"></div>
+      <div class="row" style="margin-top:10px"><div><label>Nome</label><input id="uNome" placeholder="Ex.: Unidade 2"></div><div style="flex:2"><label>Endereço</label><input id="uEnd"></div><div style="flex:0 0 auto"><button class="btn sec" onclick="salvarUnidade()">Adicionar unidade</button></div></div>
+      <p class="muted" style="margin:8px 0 0">O place_id de cada unidade é confirmado escolhendo o estabelecimento certo entre os encontrados nas varreduras.</p></div>
+    <div class="panel"><h2>Limite e consumo</h2>
+      <div class="row"><div><label>Limite mensal (US$)</label><input id="sLim" type="number" step="0.5" min="0"></div><div style="flex:0 0 auto"><button class="btn" onclick="salvarLimite()">Salvar limite</button></div></div>
+      <p class="muted">O sistema recusa varreduras que passariam do limite do mês. Pontos já coletados com sucesso no mesmo dia (mesma palavra e configuração) são reaproveitados sem nova cobrança.</p>
+      <div id="sCons"></div></div>
+  </section>
 </div>
 <div id="toast"></div>
+<div id="mod"><div class="box" id="modBox"></div></div>
 
 <script>
 const supa = window.supabase.createClient('https://gbbjpltqmbhlfluqhrmg.supabase.co','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdiYmpwbHRxbWJobGZsdXFocm1nIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODMzNDY3ODAsImV4cCI6MjA5ODkyMjc4MH0.Gi3iw6IMyJ_6wrOG3WOcHPTW5Mo1IROTH3x_2qTyzrA');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=(v,c=1)=>v==null||!isFinite(v)?'—':Number(v).toLocaleString('pt-BR',{maximumFractionDigits:c});
-function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),3000)}
+const usd=v=>'US$ '+Number(v||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:4});
+const dataBR=s=>new Date(s).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'});
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),3500)}
+const abrirMod=h=>{modBox.innerHTML=h;mod.style.display='flex'}, fecharMod=()=>mod.style.display='none';
+mod.addEventListener('click',e=>{if(e.target===mod)fecharMod()});
+const CORES=['#8B1A3A','#2A7F94','#E0A100','#5E4BA8','#D2453A','#3F7A57','#EE8A36','#6E6266','#1E88E5','#A0522D'];
 
-let mapa, camada, centroMk, unidade=null, scans=[], atual=null, negSel=null, ultimoEst=null;
-// dados da varredura aberta
-let P=[], R=[], NEG={};
+let EMP=null, LOCS=[], AREAS=[], GRUPOS=[], KWS=[], NEGS={}, TRACK=new Set(), SET=null, ACOES=[], SCANS=[];
+let mapa, camada, atual=null, P=[], R=[], negSel=null, ultimoEst=null, filaTimer=null;
+let mapaA, camadaA, centroA=null, mapaC, camadaC;
 
-async function init(){
-  await requireRole(['chefia']);
-  mapa=L.map('mapa').setView([-22.4256,-45.4527],14);
-  // prova de conceito: tiles do OpenStreetMap (uso leve e interno). No MVP trocar por MapTiler com chave restrita ao domínio.
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'}).addTo(mapa);
-  camada=L.layerGroup().addTo(mapa);
-  mapa.on('click',e=>definirCentro(e.latlng.lat,e.latlng.lng));
-  const {data:loc}=await supa.from('lsi_locations').select('*').eq('nome','Matriz').maybeSingle();
-  unidade=loc;
-  if(unidade&&unidade.lat){definirCentro(unidade.lat,unidade.lng);mapa.setView([unidade.lat,unidade.lng],15)}
-  await listarScans();
-  atualizarSaldo();
+/* ---------- utilitários de dados ---------- */
+async function todos(montaQuery){   // pagina de 1000 em 1000 (limite do Supabase)
+  let out=[], i=0; for(;;){ const {data,error}=await montaQuery().range(i,i+999); if(error) throw error; out=out.concat(data||[]); if(!data||data.length<1000) break; i+=1000; } return out;
 }
-function definirCentro(lat,lng){
-  document.getElementById('centro').value=lat.toFixed(6)+', '+lng.toFixed(6);
-  if(centroMk) centroMk.remove();
-  centroMk=L.marker([lat,lng],{title:'Centro da grade'}).addTo(mapa);
-  document.getElementById('est').style.display='none'; ultimoEst=null;
+async function porIds(tabela, campo, ids, select){   // .in() em blocos (a URL não pode ficar enorme)
+  let out=[]; for(let i=0;i<ids.length;i+=150){ const parte=ids.slice(i,i+150); out=out.concat(await todos(()=>supa.from(tabela).select(select).in(campo,parte))); } return out;
 }
-function lerCfg(){
-  const [lat,lng]=(document.getElementById('centro').value||'').split(',').map(Number);
-  return {centro:{lat,lng},n:+document.getElementById('n').value,d_km:+document.getElementById('d').value,keyword:document.getElementById('kw').value.trim(),profundidade:+document.getElementById('prof').value,zoom:+document.getElementById('zoom').value};
-}
+const raiz=id=>{let n=NEGS[id],g=0;while(n&&n.merged_into&&NEGS[n.merged_into]&&g++<10)n=NEGS[n.merged_into];return n?n.id:id};
+const unidadePlace=()=>new Set(LOCS.filter(l=>l.place_id).map(l=>l.place_id));
+const ehUnidade=n=>!!(n&&n.place_id&&unidadePlace().has(n.place_id));
 async function chamar(body){
   const {data,error}=await supa.functions.invoke('lsi-scan',{body});
   if(error){let m=error.message;try{const j=await error.context.json();m=j.erro||m}catch(e){} throw new Error(m)}
   return data;
 }
-async function estimar(){
-  const c=lerCfg();
-  if(!document.getElementById('centro').value.trim()||!isFinite(c.centro.lat)||!isFinite(c.centro.lng)){toast('Clique no mapa para escolher o centro da grade');return}
-  if(!c.keyword){toast('Informe a palavra-chave');return}
-  if(!(c.zoom>=11&&c.zoom<=15)){toast('Use zoom entre 11 e 15 (13 é o recomendado)');return}
-  if(!(c.profundidade>=10&&c.profundidade<=100)){toast('Use profundidade entre 10 e 100 (20 é o padrão)');return}
-  try{
-    const r=await chamar({acao:'estimar',...c}); ultimoEst={cfg:c,r};
-    camada.clearLayers();
-    r.pontos.forEach(p=>L.marker([p.lat,p.lng],{icon:L.divIcon({className:'',html:'<div class="pin prev"></div>',iconSize:[18,18]})}).addTo(camada));
-    const e=document.getElementById('est'); e.style.display='block';
-    e.innerHTML=`<b>${r.buscas} buscas</b> (${c.n}×${c.n}) · extensão ${fmt(r.extensao_km,2)} km · raio ${fmt(r.raio_km,2)} km · profundidade ${c.profundidade}<br>
-      Custo estimado: <b>US$ ${r.custo_estimado.toFixed(4)}</b> (US$ ${r.custo_unitario} por busca, modo ao vivo) · consumo do mês: US$ ${r.consumo_mes.toFixed(4)} de US$ ${r.limite_mensal}<br>
-      ${r.cabe?`<button class="btn" style="margin-top:8px" id="bRodar" onclick="rodar()">Confirmar e rodar — US$ ${r.custo_estimado.toFixed(4)}</button>`:'<b style="color:#B4472F">Passaria do limite mensal — não é possível rodar.</b>'}`;
-  }catch(err){toast('Erro: '+err.message)}
+
+/* ---------- início ---------- */
+const ABAS=[['painel','Painel'],['nova','Nova varredura'],['comparar','Comparar'],['areas','Áreas'],['palavras','Palavras-chave'],['concorrentes','Concorrentes'],['acoes','Ações de marketing'],['config','Unidades e custo']];
+function aba(id){
+  document.getElementById('tabs').innerHTML=ABAS.map(([k,l])=>`<button class="tab ${k===id?'on':''}" onclick="aba('${k}')">${l}</button>`).join('');
+  ABAS.forEach(([k])=>document.getElementById('t-'+k).classList.toggle('hide',k!==id));
+  if(id==='painel'&&mapa) setTimeout(()=>mapa.invalidateSize(),50);
+  if(id==='areas'){ iniciarMapaArea(); setTimeout(()=>mapaA.invalidateSize(),50); renderAreas(); }
+  if(id==='nova') renderNova();
+  if(id==='comparar') prepararComparar();
+  if(id==='palavras') renderPalavras();
+  if(id==='concorrentes') renderNegocios();
+  if(id==='acoes') renderAcoes();
+  if(id==='config') renderConfig();
 }
-async function rodar(){
-  if(!ultimoEst) return;
-  const b=document.getElementById('bRodar'); b.disabled=true; b.textContent='Consultando o Google Maps…';
-  try{
-    const r=await chamar({acao:'rodar',...ultimoEst.cfg});
-    atualizarSaldo();
-    toast(`Varredura ${r.status}: custo real US$ ${r.custo_real} (estimado ${r.custo_estimado})`);
-    document.getElementById('est').style.display='none'; ultimoEst=null;
-    await listarScans(r.scan_id);
-  }catch(err){toast('Erro: '+err.message); b.disabled=false; b.textContent='Tentar de novo'}
+function tiles(m){ L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'}).addTo(m); }
+async function init(){
+  await requireRole(['chefia']);
+  mapa=L.map('mapa').setView([-22.4256,-45.4527],14); tiles(mapa); camada=L.layerGroup().addTo(mapa);
+  document.getElementById('aN').innerHTML=[3,5,7,9,11,13].map(n=>`<option ${n===9?'selected':''}>${n}</option>`).join('');
+  await carregarBase();
+  aba('painel');
+  atualizarSaldo(); verificarFila();
+}
+async function carregarBase(){
+  const {data:emp}=await supa.from('lsi_companies').select('*').eq('nome','Bioflora').maybeSingle();
+  EMP=emp;
+  const [l,a,g,k,t,s,ac,sc,b]=await Promise.all([
+    supa.from('lsi_locations').select('*').order('criado_em'),
+    supa.from('lsi_areas').select('*').order('nome'),
+    supa.from('lsi_keyword_groups').select('*').order('nome'),
+    supa.from('lsi_keywords').select('*').order('texto'),
+    supa.from('lsi_tracked_competitors').select('business_id'),
+    supa.from('lsi_settings').select('*').eq('company_id',EMP.id).maybeSingle(),
+    supa.from('lsi_marketing_actions').select('*').order('data',{ascending:false}),
+    supa.from('lsi_scans').select('*').order('criado_em',{ascending:false}).limit(300),
+    todos(()=>supa.from('lsi_businesses').select('*').order('nome'))]);
+  LOCS=l.data||[]; AREAS=a.data||[]; GRUPOS=g.data||[]; KWS=k.data||[]; TRACK=new Set((t.data||[]).map(x=>x.business_id));
+  SET=s.data; ACOES=ac.data||[]; SCANS=sc.data||[]; NEGS={}; b.forEach(n=>NEGS[n.id]=n);
+  montarFiltrosPainel();
+  atualizarConsumo();
+}
+async function recarregarScans(){
+  const [sc,b]=await Promise.all([supa.from('lsi_scans').select('*').order('criado_em',{ascending:false}).limit(300),todos(()=>supa.from('lsi_businesses').select('*').order('nome'))]);
+  SCANS=sc.data||[]; NEGS={}; b.forEach(n=>NEGS[n.id]=n);
 }
 async function atualizarSaldo(){
-  const el=document.getElementById('saldo');
-  try{ const r=await chamar({acao:'saldo'}); el.textContent='Saldo DataForSEO: US$ '+r.saldo.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}); }
-  catch(e){ el.textContent='Saldo DataForSEO: indisponível'; }
+  try{ const r=await chamar({acao:'saldo'}); saldo.textContent='Saldo DataForSEO: US$ '+r.saldo.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+  catch(e){ saldo.textContent='Saldo DataForSEO: indisponível'; }
 }
-async function listarScans(abrir){
-  const {data}=await supa.from('lsi_scans').select('*').order('criado_em',{ascending:false}).limit(50);
-  scans=data||[];
-  const s=document.getElementById('selScan');
-  s.innerHTML=scans.length?scans.map(x=>`<option value="${x.id}">${new Date(x.criado_em).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})} · "${esc(x.config.keyword)}" ${x.config.n}×${x.config.n} · ${x.status}</option>`).join(''):'<option value="">Nenhuma varredura ainda</option>';
-  if(abrir) s.value=abrir;
-  if(scans.length) abrirScan(s.value);
+async function atualizarConsumo(){
+  const ini=new Date(); ini.setDate(1); ini.setHours(0,0,0,0);
+  const u=await todos(()=>supa.from('lsi_api_usage').select('custo').gte('criado_em',ini.toISOString()));
+  const g=u.reduce((s,x)=>s+Number(x.custo||0),0);
+  consumo.textContent=`Mês: ${usd(g)} de ${usd(SET?.limite_mensal_usd)}`;
+}
+
+/* ---------- fila (Standard): coleta o que ficou pronto enquanto a página está aberta ---------- */
+async function verificarFila(){
+  clearTimeout(filaTimer);
+  if(!SCANS.some(s=>s.status==='na_fila'||s.status==='processando')){ filaAviso.innerHTML=''; return; }
+  try{
+    const r=await chamar({acao:'processar'});
+    filaAviso.innerHTML=r.na_fila?`<div class="info">⏳ <b>${r.na_fila} buscas na fila da DataForSEO.</b> Esta página confere a cada 30 segundos e monta o mapa quando ficar pronto. Pode fechar e voltar depois — nada se perde.</div>`:'';
+    if(r.coletados||!r.na_fila){ await recarregarScans(); montarFiltrosPainel(true); if(r.coletados) toast(`${r.coletados} pontos coletados da fila`); }
+    if(r.na_fila) filaTimer=setTimeout(verificarFila,30000);
+  }catch(e){ filaAviso.innerHTML=`<div class="aviso">Não foi possível consultar a fila agora (${esc(e.message)}). Tentando de novo em 1 minuto.</div>`; filaTimer=setTimeout(verificarFila,60000); }
+}
+
+/* ================= PAINEL ================= */
+const STATUS={na_fila:'na fila',processando:'processando',concluida:'concluída',parcial:'parcial',falhou:'falhou'};
+function rotuloScan(x){ return `${dataBR(x.criado_em)} · "${esc(x.config.keyword)}" · ${x.config.area_nome?esc(x.config.area_nome)+' · ':''}${x.config.n}×${x.config.n} · ${x.config.dispositivo==='mobile'?'celular · ':''}${STATUS[x.status]||x.status}`; }
+function montarFiltrosPainel(manter){
+  const fa=fArea.value, fk=fKw.value;
+  fArea.innerHTML='<option value="">Todas as áreas</option><option value="_avulsa">Sem área (avulsas)</option>'+AREAS.map(a=>`<option value="${a.id}">${esc(a.nome)}${a.arquivada?' (arquivada)':''}</option>`).join('');
+  const textos=[...new Set(SCANS.map(s=>s.config.keyword))].sort();
+  fKw.innerHTML='<option value="">Todas as palavras</option>'+textos.map(t=>`<option>${esc(t)}</option>`).join('');
+  if(manter){fArea.value=fa;fKw.value=fk;}
+  filtrarScans(manter);
+}
+function filtrarScans(manter){
+  const fa=fArea.value, fk=fKw.value, ant=selScan.value;
+  const lista=SCANS.filter(s=>(!fa||(fa==='_avulsa'?!s.area_id:s.area_id===fa))&&(!fk||s.config.keyword===fk));
+  selScan.innerHTML=lista.length?lista.map(x=>`<option value="${x.id}">${rotuloScan(x)}</option>`).join(''):'<option value="">Nenhuma varredura</option>';
+  if(manter&&lista.some(x=>x.id===ant)) selScan.value=ant;
+  if(lista.length) abrirScan(selScan.value); else { camada.clearLayers(); scanInfo.textContent=''; conc.innerHTML=''; met.innerHTML=''; met2.textContent=''; }
+}
+async function carregaPontos(scanIds){
+  const pts=await porIds('lsi_scan_points','scan_id',scanIds,'id,scan_id,i,j,lat,lng,status,erro,reaproveitado_de');
+  const res=pts.length?await porIds('lsi_point_results','point_id',pts.map(p=>p.id),'point_id,posicao,nota,avaliacoes,categoria,business_id'):[];
+  return {pts,res:res.map(r=>({...r,business_id:raiz(r.business_id)}))};
 }
 async function abrirScan(id){
-  atual=scans.find(x=>x.id===id); if(!atual) return;
-  document.getElementById('pPonto').style.display='none';   // o ponto aberto era de outra varredura
+  atual=SCANS.find(x=>x.id===id); if(!atual) return;
+  pPonto.classList.add('hide');
   const c=atual.config;
-  document.getElementById('scanInfo').innerHTML=`Centro ${c.centro.lat.toFixed(5)}, ${c.centro.lng.toFixed(5)} · ${c.n}×${c.n}, ${c.d_km} km · profundidade ${c.profundidade} · zoom ${c.zoom}<br>Custo estimado US$ ${atual.custo_estimado} · real US$ ${atual.custo_real??'—'}`;
-  const {data:pts}=await supa.from('lsi_scan_points').select('id,i,j,lat,lng,status,erro').eq('scan_id',id);
-  P=pts||[];
-  const {data:res}=await supa.from('lsi_point_results').select('point_id,posicao,nota,avaliacoes,categoria,business_id').in('point_id',P.map(p=>p.id));
-  R=res||[];
-  const ids=[...new Set(R.map(r=>r.business_id))];
-  const {data:negs}=ids.length?await supa.from('lsi_businesses').select('id,place_id,cid,nome,categoria,endereco,lat,lng').in('id',ids):{data:[]};
-  NEG={}; (negs||[]).forEach(n=>NEG[n.id]=n);
-  // negócio padrão: a unidade (place_id) ou nenhum
-  const doUnidade=unidade&&unidade.place_id?Object.values(NEG).find(n=>n.place_id===unidade.place_id):null;
-  negSel=doUnidade?doUnidade.id:null;
-  renderAvisoUnidade(doUnidade);
-  renderTudo();
+  scanInfo.innerHTML=`${c.area_nome?'<b>'+esc(c.area_nome)+'</b> · ':''}centro ${c.centro.lat.toFixed(5)}, ${c.centro.lng.toFixed(5)} · ${c.n}×${c.n}, ${c.d_km} km entre pontos (extensão ${fmt((c.n-1)*c.d_km,2)} km) · profundidade ${c.profundidade} · zoom ${c.zoom} · ${c.dispositivo==='mobile'?'celular':'computador'} · ${c.modo==='live'?'ao vivo':'fila'}<br>Custo estimado ${usd(atual.custo_estimado)} · real ${atual.custo_real!=null?usd(atual.custo_real):'—'}`;
+  const d=await carregaPontos([id]); P=d.pts; R=d.res;
+  const daUnidade=Object.values(NEGS).find(n=>ehUnidade(n)&&R.some(r=>r.business_id===n.id));
+  if(!negSel||!R.some(r=>r.business_id===negSel)) negSel=daUnidade?daUnidade.id:null;
+  renderAvisoUnidade(!!daUnidade); renderTudo();
 }
-function renderAvisoUnidade(doUnidade){
-  const el=document.getElementById('avisoUnidade');
-  if(unidade&&unidade.place_id){el.innerHTML=doUnidade?'':'<div class="aviso">A Bioflora (pelo place_id cadastrado) não apareceu em nenhum ponto desta varredura.</div>';return}
-  const sug=Object.values(NEG).filter(n=>/bioflora/i.test(n.nome));
-  el.innerHTML=`<div class="aviso"><b>Qual destes é a Bioflora (Matriz)?</b> Confirme uma vez; depois a identificação é sempre pelo place_id.<br>${
-    sug.length?sug.map(n=>`<div style="margin-top:6px">${esc(n.nome)} — <span class="muted">${esc(n.endereco||'')} · place_id ${esc(n.place_id||'(sem)')}</span> <button class="btn sm" onclick="confirmarUnidade('${n.id}')">É a Matriz</button></div>`).join(''):'Nenhum resultado com "Bioflora" no nome — escolha na lista abaixo e use o botão.'}
-    <div style="margin-top:6px"><button class="btn sec sm" onclick="confirmarUnidade(negSel)">Confirmar o selecionado como Matriz</button></div></div>`;
+function renderAvisoUnidade(achou){
+  const el=avisoUnidade;
+  if(atual&&(atual.status==='na_fila'||atual.status==='processando')){el.innerHTML='<div class="info">Esta varredura ainda está na fila — os pontos aparecem conforme ficam prontos.</div>';return}
+  if(LOCS.some(l=>l.place_id)){el.innerHTML=achou||!R.length?'':'<div class="aviso">Nenhuma unidade da Bioflora (pelo place_id) apareceu nesta varredura.</div>';return}
+  const sug=[...new Set(R.map(r=>r.business_id))].map(id=>NEGS[id]).filter(n=>n&&/bioflora/i.test(n.nome));
+  el.innerHTML=`<div class="aviso"><b>Qual destes é a Bioflora (Matriz)?</b> Confirme uma vez; depois a identificação é pelo place_id.<br>${sug.map(n=>`<div style="margin-top:6px">${esc(n.nome)} — <span class="muted">${esc(n.endereco||'')}</span> <button class="btn sm" onclick="confirmarUnidade('${n.id}','${LOCS[0]?.id}')">É a Matriz</button></div>`).join('')||'Confirme pela aba Unidades e custo.'}</div>`;
 }
-async function confirmarUnidade(bid){
-  const n=NEG[bid]; if(!n){toast('Selecione um negócio na lista');return}
-  if(!n.place_id){toast('Esse resultado veio sem place_id — escolha outro');return}
-  if(!confirm(`Confirmar "${n.nome}" (${n.endereco||''}) como a Matriz da Bioflora?`))return;
-  const {error}=await supa.from('lsi_locations').update({place_id:n.place_id,cid:n.cid,lat:n.lat,lng:n.lng}).eq('id',unidade.id);
+async function confirmarUnidade(bid,locId){
+  const n=NEGS[bid]; if(!n||!n.place_id){toast('Esse resultado veio sem place_id');return}
+  const loc=LOCS.find(l=>l.id===locId); if(!loc) return;
+  if(!confirm(`Confirmar "${n.nome}" (${n.endereco||''}) como ${loc.nome}?`))return;
+  const {error}=await supa.from('lsi_locations').update({place_id:n.place_id,cid:n.cid,lat:n.lat,lng:n.lng}).eq('id',loc.id);
   if(error){toast('Erro: '+error.message);return}
-  unidade={...unidade,place_id:n.place_id,cid:n.cid,lat:n.lat,lng:n.lng};
-  negSel=bid; renderAvisoUnidade(n); renderTudo(); toast('Matriz confirmada pelo place_id ✓');
+  Object.assign(loc,{place_id:n.place_id,cid:n.cid,lat:n.lat,lng:n.lng}); negSel=bid; renderAvisoUnidade(true); renderTudo(); toast(loc.nome+' confirmada pelo place_id ✓');
 }
 function selecionar(id){negSel=id||null;renderTudo()}
 
-/* ---------- métricas (V = pontos válidos; P = profundidade) ---------- */
-function metricas(bid){
-  const val=P.filter(p=>p.status==='ok'), V=val.length, prof=atual.config.profundidade;
-  const pos=val.map(p=>{const r=R.find(x=>x.point_id===p.id&&x.business_id===bid);return r?r.posicao:null});
-  const ach=pos.filter(x=>x!=null), E=ach.length;
+/* métricas — V = pontos válidos (status ok); prof = profundidade; "não encontrado" vale prof+1 no ATRP; falha fica fora */
+function metricas(bid,pts=P,res=R,prof=atual?.config?.profundidade){
+  const val=pts.filter(p=>p.status==='ok'), V=val.length;
+  const pos=val.map(p=>{const r=res.find(x=>x.point_id===p.id&&x.business_id===bid);return r?r.posicao:null});
+  const ach=pos.filter(x=>x!=null), E=ach.length, soma=ach.reduce((a,b)=>a+b,0);
   const pct=k=>V?pos.filter(x=>x!=null&&x<=k).length/V*100:null;
-  return {V,E,falhas:P.length-V,
-    arp:E?ach.reduce((a,b)=>a+b,0)/E:null,
-    atrp:V?(ach.reduce((a,b)=>a+b,0)+(V-E)*(prof+1))/V:null,
-    solv:pct(3),p1:pct(1),p3:pct(3),p5:pct(5),p10:pct(10)};
+  return {V,E,falhas:pts.filter(p=>p.status==='falha').length,arp:E?soma/E:null,atrp:V?(soma+(V-E)*(prof+1))/V:null,solv:pct(3),p1:pct(1),p3:pct(3),p5:pct(5),p10:pct(10)};
 }
 const corPos=p=>p==null?'var(--nf)':p===1?'var(--r1)':p<=3?'var(--r2)':p<=5?'var(--r4)':p<=10?'var(--r6)':'var(--r11)';
-
+function corNeg(id){const ids=[...new Set(R.filter(r=>r.posicao===1).map(r=>r.business_id))];const i=ids.indexOf(id);return i<0?'var(--nf)':CORES[i%CORES.length]}
 function renderTudo(){
-  const vazio=P.length&&P.every(p=>p.status==='ok')&&!R.length;
-  if(vazio){document.getElementById('avisoUnidade').innerHTML=`<div class="aviso"><b>O Google não devolveu nenhum resultado em nenhum ponto.</b> Isso não é falha da consulta: com zoom ${atual.config.zoom} a área do mapa em cada ponto fica pequena demais para caber alguma farmácia. Rode de novo com zoom 13 e profundidade 20.</div>`}
-  const lista=Object.values(NEG).map(n=>({n,m:metricas(n.id)})).sort((a,b)=>(a.m.atrp??99)-(b.m.atrp??99));
-  // seletor
-  document.getElementById('pNeg').style.display='block';
-  document.getElementById('selNeg').innerHTML='<option value="">— escolha um estabelecimento —</option>'+lista.map(({n,m})=>`<option value="${n.id}" ${n.id===negSel?'selected':''}>${esc(n.nome)} (${m.E}/${m.V})${unidade&&n.place_id===unidade.place_id?' · BIOFLORA':''}</option>`).join('');
-  // mapa
+  const ids=[...new Set([...R.map(r=>r.business_id),...[...TRACK].map(raiz)])];
+  const lista=ids.map(id=>NEGS[id]).filter(Boolean).map(n=>({n,m:metricas(n.id)})).sort((a,b)=>(a.m.atrp??999)-(b.m.atrp??999));
+  selNeg.innerHTML='<option value="">— escolha um estabelecimento —</option>'+lista.map(({n,m})=>`<option value="${n.id}" ${n.id===negSel?'selected':''}>${esc(n.nome)} (${m.E}/${m.V})${ehUnidade(n)?' · BIOFLORA':''}</option>`).join('');
+  const dom=modoCor.value==='dom';
   camada.clearLayers();
   P.forEach(p=>{
-    const r=negSel?R.find(x=>x.point_id===p.id&&x.business_id===negSel):null;
-    const pos=r?r.posicao:null;
-    const html=p.status!=='ok'?'<div class="pin falha">!</div>':`<div class="pin" style="background:${negSel?corPos(pos):'var(--nf)'}">${negSel?(pos??'—'):''}</div>`;
+    let html;
+    if(p.status==='enviado'||p.status==='pendente') html='<div class="pin prev" style="width:22px;height:22px"></div>';
+    else if(p.status!=='ok') html='<div class="pin falha">!</div>';
+    else if(dom){ const l=R.find(r=>r.point_id===p.id&&r.posicao===1); html=`<div class="pin" style="background:${l?corNeg(l.business_id):'var(--nf)'}"></div>`; }
+    else { const r=negSel?R.find(x=>x.point_id===p.id&&x.business_id===negSel):null; html=`<div class="pin" style="background:${negSel?corPos(r?r.posicao:null):'var(--nf)'}">${negSel?(r?r.posicao:'—'):''}</div>`; }
     L.marker([p.lat,p.lng],{icon:L.divIcon({className:'',html,iconSize:[30,30]})}).on('click',()=>abrirPonto(p)).addTo(camada);
   });
-  if(P.length) mapa.fitBounds(L.latLngBounds(P.map(p=>[p.lat,p.lng])).pad(0.35));
-  // métricas
+  if(P.length) mapa.fitBounds(L.latLngBounds(P.map(p=>[p.lat,p.lng])).pad(0.3));
+  legenda.innerHTML=dom?[...new Set(R.filter(r=>r.posicao===1).map(r=>r.business_id))].map(id=>`<span><i style="background:${corNeg(id)}"></i>${esc(NEGS[id]?.nome)}</span>`).join('')+'<span><i style="background:var(--nf)"></i>ninguém</span>'
+    :'<span><i style="background:var(--r1)"></i>1º</span><span><i style="background:var(--r2)"></i>2º–3º</span><span><i style="background:var(--r4)"></i>4º–5º</span><span><i style="background:var(--r6)"></i>6º–10º</span><span><i style="background:var(--r11)"></i>&gt;10</span><span><i style="background:var(--nf)"></i>não encontrado</span><span><i style="border:2px dashed var(--gray)"></i>falha</span>';
   const m=negSel?metricas(negSel):null;
-  document.getElementById('met').innerHTML=m?`<div><small>ARP</small><b>${fmt(m.arp)}</b></div><div><small>ATRP</small><b>${fmt(m.atrp)}</b></div><div><small>SoLV</small><b>${fmt(m.solv,0)}%</b></div>`:'';
-  document.getElementById('met2').innerHTML=m?`Encontrado em <b>${m.E} de ${m.V}</b> pontos válidos${m.falhas?` (${m.falhas} falha${m.falhas>1?'s':''}, fora do cálculo)`:''} · 1º ${fmt(m.p1,0)}% · top 3 ${fmt(m.p3,0)}% · top 5 ${fmt(m.p5,0)}% · top 10 ${fmt(m.p10,0)}%`:'Escolha um estabelecimento para colorir o mapa.';
-  // concorrentes
-  document.getElementById('pConc').style.display='block';
-  document.getElementById('conc').innerHTML=`<p class="muted" style="margin:0 0 6px">${lista.length} estabelecimentos distintos · clique para exibir no mapa</p><table><tr><th>Nome</th><th>Achado</th><th>ARP</th><th>ATRP</th><th>SoLV</th></tr>${
-    lista.map(({n,m})=>`<tr class="click ${n.id===negSel?'sel':''}" onclick="selecionar('${n.id}')"><td>${esc(n.nome)}${unidade&&n.place_id===unidade.place_id?' <b style="color:var(--burgundy)">· Bioflora</b>':''}</td><td>${m.E}/${m.V}</td><td>${fmt(m.arp)}</td><td>${fmt(m.atrp)}</td><td>${fmt(m.solv,0)}%</td></tr>`).join('')}</table>`;
+  met.innerHTML=m?`<div><small>ARP</small><b>${fmt(m.arp)}</b></div><div><small>ATRP</small><b>${fmt(m.atrp)}</b></div><div><small>SoLV</small><b>${fmt(m.solv,0)}%</b></div>`:'';
+  met2.innerHTML=m?`Encontrado em <b>${m.E} de ${m.V}</b> pontos válidos${m.falhas?` (${m.falhas} falha${m.falhas>1?'s':''}, fora do cálculo)`:''} · 1º ${fmt(m.p1,0)}% · top 3 ${fmt(m.p3,0)}% · top 5 ${fmt(m.p5,0)}% · top 10 ${fmt(m.p10,0)}%`:'Escolha um estabelecimento para colorir o mapa.';
+  conc.innerHTML=`<p class="muted" style="margin:0 0 6px">${new Set(R.map(r=>r.business_id)).size} estabelecimentos distintos · ★ = acompanhar sempre · clique para exibir no mapa</p><table><tr><th></th><th>Nome</th><th>Achado</th><th>ARP</th><th>ATRP</th><th>SoLV</th></tr>${
+    lista.map(({n,m})=>`<tr class="click ${n.id===negSel?'sel':''}" onclick="selecionar('${n.id}')"><td><span class="star ${TRACK.has(n.id)?'on':''}" onclick="event.stopPropagation();alternarTrack('${n.id}')">★</span></td><td>${esc(n.nome)}${ehUnidade(n)?' <b style="color:var(--burgundy)">· Bioflora</b>':''}${!m.E?' <span class="muted">(não apareceu)</span>':''}</td><td>${m.E}/${m.V}</td><td>${fmt(m.arp)}</td><td>${fmt(m.atrp)}</td><td>${fmt(m.solv,0)}%</td></tr>`).join('')}</table>`;
 }
 function abrirPonto(p){
   const rs=R.filter(r=>r.point_id===p.id).sort((a,b)=>a.posicao-b.posicao);
-  document.getElementById('pPonto').style.display='block';
-  document.getElementById('pontoTit').textContent=`Ponto linha ${p.i+1}, coluna ${p.j+1}`;
-  document.getElementById('pontoLista').innerHTML=p.status!=='ok'?`<p class="muted">Falha na consulta: ${esc(p.erro||'')}</p>`:
-    `<p class="muted" style="margin:0 0 6px">${p.lat.toFixed(5)}, ${p.lng.toFixed(5)} · ${rs.length} resultados</p><table><tr><th>#</th><th>Nome</th><th>Nota</th><th>Aval.</th><th>Categoria</th></tr>${
-    rs.map(r=>{const n=NEG[r.business_id]||{};return `<tr class="click ${r.business_id===negSel?'sel':''}" onclick="selecionar('${r.business_id}')"><td>${r.posicao}</td><td>${esc(n.nome)}</td><td>${r.nota??'—'}</td><td>${r.avaliacoes??'—'}</td><td>${esc(r.categoria||'')}</td></tr>`}).join('')}</table>`;
+  pPonto.classList.remove('hide');
+  pontoTit.textContent=`Ponto linha ${p.i+1}, coluna ${p.j+1}`;
+  pontoLista.innerHTML=p.status==='enviado'||p.status==='pendente'?'<p class="muted">Ainda na fila.</p>':p.status!=='ok'?`<p class="muted">Falha na consulta: ${esc(p.erro||'')} — fora do cálculo.</p>`:
+    `<p class="muted" style="margin:0 0 6px">${p.lat.toFixed(5)}, ${p.lng.toFixed(5)} · ${rs.length} resultados${p.reaproveitado_de?' · reaproveitado de outra varredura de hoje (sem custo)':''}</p><table><tr><th>#</th><th>Nome</th><th>Nota</th><th>Aval.</th><th>Categoria</th></tr>${
+    rs.map(r=>{const n=NEGS[r.business_id]||{};return `<tr class="click ${r.business_id===negSel?'sel':''}" onclick="selecionar('${r.business_id}')"><td>${r.posicao}</td><td>${esc(n.nome)}</td><td>${r.nota??'—'}</td><td>${r.avaliacoes??'—'}</td><td>${esc(r.categoria||'')}</td></tr>`}).join('')}</table>`;
+}
+async function alternarTrack(bid){
+  if(TRACK.has(bid)){ await supa.from('lsi_tracked_competitors').delete().eq('company_id',EMP.id).eq('business_id',bid); TRACK.delete(bid); }
+  else { const {error}=await supa.from('lsi_tracked_competitors').insert({company_id:EMP.id,business_id:bid}); if(error){toast('Erro: '+error.message);return} TRACK.add(bid); }
+  if(!document.getElementById('t-painel').classList.contains('hide')) renderTudo(); else renderNegocios();
+}
+
+/* ================= NOVA VARREDURA ================= */
+function renderNova(){
+  nArea.innerHTML=AREAS.filter(a=>!a.arquivada).map(a=>`<option value="${a.id}">${esc(a.nome)} — ${a.n}×${a.n}, ${a.d_km} km, zoom ${a.zoom}, prof. ${a.profundidade}</option>`).join('')||'<option value="">Cadastre uma área na aba Áreas</option>';
+  const ativos=KWS.filter(k=>k.ativo);
+  const blocos=[...GRUPOS.map(g=>({g,ks:ativos.filter(k=>k.group_id===g.id)})),{g:{nome:'Sem grupo'},ks:ativos.filter(k=>!k.group_id)}].filter(b=>b.ks.length);
+  nKws.innerHTML=blocos.map(({g,ks})=>`<div class="kwg"><label class="kw" style="font-weight:700"><input type="checkbox" onchange="this.closest('.kwg').querySelectorAll('.nkw').forEach(c=>c.checked=this.checked)"> ${esc(g.nome)} (grupo inteiro)</label><br>${ks.map(k=>`<label class="kw"><input type="checkbox" class="nkw" value="${k.id}"> ${esc(k.texto)}${k.prioridade===1?' <b style="color:var(--burgundy)">· alta</b>':''}</label>`).join('')}</div>`).join('')||'<p class="muted">Cadastre palavras na aba Palavras-chave.</p>';
+  nEst.classList.add('hide');
+}
+function pedidoNova(){ return {area_id:nArea.value,keyword_ids:[...document.querySelectorAll('.nkw:checked')].map(c=>c.value),modo:nModo.value,dispositivo:nDisp.value}; }
+async function estimarNova(){
+  const b=pedidoNova(); if(!b.area_id){toast('Escolha uma área');return} if(!b.keyword_ids.length){toast('Marque ao menos uma palavra');return}
+  try{
+    const r=await chamar({acao:'estimar',...b}); ultimoEst=b;
+    nEst.classList.remove('hide');
+    nEst.innerHTML=`<b>${r.palavras.length} palavra(s) × ${r.pontos.length} pontos = ${r.buscas} buscas</b>${r.reaproveitados?` · ${r.reaproveitados} já coletadas hoje (reaproveitadas sem custo)`:''}<br>
+      Extensão ${fmt(r.extensao_km,2)} km · raio ${fmt(r.raio_km,2)} km · ${r.modo==='live'?'ao vivo':'fila Standard'} · ${r.dispositivo==='mobile'?'celular':'computador'}<br>
+      Custo estimado: <b>${usd(r.custo_estimado)}</b> (${r.novas} × ${usd(r.custo_unitario)}) · consumo do mês: ${usd(r.consumo_mes)} de ${usd(r.limite_mensal)}<br>
+      ${!r.cabe?'<b style="color:#B4472F">Passaria do limite mensal — ajuste o limite na aba Unidades e custo ou reduza a varredura.</b>':r.limite_ao_vivo?'<b style="color:#B4472F">No modo ao vivo o máximo é 100 buscas por vez — use a fila.</b>':`<button class="btn" style="margin-top:8px" id="bRodar" onclick="rodarNova()">Confirmar e rodar — ${usd(r.custo_estimado)}</button>`}`;
+  }catch(e){toast('Erro: '+e.message)}
+}
+async function rodarNova(){
+  if(!ultimoEst) return; const b=document.getElementById('bRodar'); b.disabled=true; b.textContent=ultimoEst.modo==='live'?'Consultando o Google Maps…':'Enviando para a fila…';
+  try{
+    const r=await chamar({acao:'rodar',...ultimoEst}); ultimoEst=null;
+    toast(r.modo==='live'?`Pronto: ${r.varreduras.length} varredura(s)`:`Enviado para a fila: ${r.varreduras.length} varredura(s). O mapa monta sozinho em alguns minutos.`);
+    await recarregarScans(); fArea.value=''; fKw.value=''; montarFiltrosPainel(); aba('painel'); atualizarSaldo(); atualizarConsumo(); verificarFila();
+  }catch(e){toast('Erro: '+e.message); b.disabled=false; b.textContent='Tentar de novo'}
+}
+
+/* ================= ÁREAS ================= */
+function iniciarMapaArea(){
+  if(mapaA) return;
+  mapaA=L.map('mapaArea').setView([-22.4256,-45.4527],13); tiles(mapaA); camadaA=L.layerGroup().addTo(mapaA);
+  mapaA.on('click',e=>{centroA={lat:e.latlng.lat,lng:e.latlng.lng};prevArea()});
+}
+function geoArea(){
+  const n=+aN.value, v=+aVal.value, porR=aPor.value==='r';
+  aValL.textContent=porR?'Raio (km)':'Distância entre pontos (km)';
+  const d=porR?(n>1?2*v/(n-1):0):v;   // raio = extensão/2 = (N−1)·d/2
+  return {n,d:+d.toFixed(4),ext:(n-1)*d,raio:(n-1)*d/2};
+}
+function gradeLocal(lat,lng,n,d){const pts=[],meio=(n-1)/2,dLat=d/111.32,dLng=d/(111.32*Math.cos(lat*Math.PI/180));for(let i=0;i<n;i++)for(let j=0;j<n;j++)pts.push([lat+(meio-i)*dLat,lng+(j-meio)*dLng]);return pts}
+function prevArea(){
+  if(!mapaA) return;
+  const g=geoArea();
+  aCentro.value=centroA?`${centroA.lat.toFixed(6)}, ${centroA.lng.toFixed(6)}`:'';
+  const nk=KWS.filter(k=>k.ativo).length;
+  aPrev.innerHTML=`${g.n}×${g.n} = <b>${g.n*g.n} pontos</b> · distância entre pontos ${fmt(g.d,3)} km · extensão ${fmt(g.ext,2)} km · raio ${fmt(g.raio,2)} km<br>Por palavra: ${usd(g.n*g.n*0.0006)} na fila (${usd(g.n*g.n*0.002)} ao vivo)${nk?` · todas as ${nk} palavras ativas: ${usd(g.n*g.n*nk*0.0006)} na fila`:''}`;
+  camadaA.clearLayers();
+  if(centroA){ L.marker([centroA.lat,centroA.lng]).addTo(camadaA);
+    const pts=gradeLocal(centroA.lat,centroA.lng,g.n,g.d); pts.forEach(p=>L.circleMarker(p,{radius:4,color:'#6E6266',weight:1,fillOpacity:.6}).addTo(camadaA));
+    if(pts.length){ mapaA.invalidateSize(); mapaA.fitBounds(L.latLngBounds(pts).pad(0.2)); } }
+}
+function limparArea(){aId.value='';aTit.textContent='Nova área';aNome.value='';aTipo.value='bairro';aN.value='9';aPor.value='d';aVal.value='0.5';aZoom.value='13';aProf.value='20';centroA=null;prevArea()}
+function editarArea(id,duplicar){
+  const a=AREAS.find(x=>x.id===id); if(!a) return;
+  aId.value=duplicar?'':a.id; aTit.textContent=duplicar?'Duplicar área':'Editar área';
+  aNome.value=duplicar?a.nome+' (cópia)':a.nome; aTipo.value=a.tipo; aN.value=String(a.n); aPor.value='d'; aVal.value=a.d_km; aZoom.value=a.zoom; aProf.value=a.profundidade;
+  centroA={lat:a.centro_lat,lng:a.centro_lng}; prevArea(); window.scrollTo({top:0,behavior:'smooth'});
+}
+async function salvarArea(){
+  const g=geoArea(), z=+aZoom.value, p=+aProf.value, nome=aNome.value.trim();
+  if(!nome){toast('Dê um nome à área');return} if(!centroA){toast('Clique no mapa para escolher o centro');return}
+  if(!(g.d>0&&g.d<=50)){toast('Distância entre pontos inválida');return} if(!(z>=11&&z<=15)){toast('Zoom entre 11 e 15');return} if(!(p>=10&&p<=100)){toast('Profundidade entre 10 e 100');return}
+  const row={company_id:EMP.id,nome,tipo:aTipo.value,centro_lat:centroA.lat,centro_lng:centroA.lng,n:g.n,d_km:g.d,zoom:z,profundidade:p,atualizado_em:new Date().toISOString()};
+  const r=aId.value?await supa.from('lsi_areas').update(row).eq('id',aId.value):await supa.from('lsi_areas').insert(row);
+  if(r.error){toast('Erro: '+r.error.message);return}
+  toast('Área salva ✓'); const {data}=await supa.from('lsi_areas').select('*').order('nome'); AREAS=data||[]; limparArea(); renderAreas(); montarFiltrosPainel(true);
+}
+async function arquivarArea(id,arq){ await supa.from('lsi_areas').update({arquivada:arq}).eq('id',id); const {data}=await supa.from('lsi_areas').select('*').order('nome'); AREAS=data||[]; renderAreas(); }
+function renderAreas(){
+  const tipos={bairro:'Bairro',cidade:'Cidade',regiao:'Região'};
+  const lista=AREAS.filter(a=>aArq.checked||!a.arquivada);
+  aLista.innerHTML=lista.length?`<table><tr><th>Área</th><th>Grade</th><th></th></tr>${lista.map(a=>`<tr><td><b>${esc(a.nome)}</b><br><span class="muted">${tipos[a.tipo]}${a.arquivada?' · arquivada':''}</span></td><td>${a.n}×${a.n}, ${a.d_km} km<br><span class="muted">ext. ${fmt((a.n-1)*a.d_km,2)} km · zoom ${a.zoom} · prof. ${a.profundidade}</span></td><td style="white-space:nowrap"><button class="btn sec sm" onclick="editarArea('${a.id}')">Editar</button> <button class="btn sec sm" onclick="editarArea('${a.id}',true)">Duplicar</button> <button class="btn sec sm" onclick="arquivarArea('${a.id}',${!a.arquivada})">${a.arquivada?'Reativar':'Arquivar'}</button></td></tr>`).join('')}</table>`:'<p class="muted">Nenhuma área ainda. Clique no mapa e preencha ao lado.</p>';
+  prevArea();
+}
+
+/* ================= PALAVRAS ================= */
+function renderPalavras(){
+  kGrupo.innerHTML='<option value="">Sem grupo</option>'+GRUPOS.map(g=>`<option value="${g.id}">${esc(g.nome)}</option>`).join('');
+  gLista.innerHTML=GRUPOS.map(g=>`<span class="chip" style="display:inline-flex;gap:6px;align-items:center;margin:0 6px 6px 0">${esc(g.nome)} <span class="muted">(${KWS.filter(k=>k.group_id===g.id).length})</span><button class="btn sec sm" onclick="renomearGrupo('${g.id}')">Renomear</button><button class="btn sec sm" onclick="excluirGrupo('${g.id}')">Excluir</button></span>`).join('')||'<p class="muted">Sem grupos.</p>';
+  const pri={1:'Alta',2:'Média',3:'Baixa'};
+  kLista.innerHTML=KWS.length?`<table><tr><th>Palavra (exata)</th><th>Grupo</th><th>Prioridade</th><th>Status</th><th></th></tr>${KWS.map(k=>`<tr><td><b>${esc(k.texto)}</b></td>
+    <td><select onchange="atualizarKw('${k.id}',{group_id:this.value||null})"><option value="">Sem grupo</option>${GRUPOS.map(g=>`<option value="${g.id}" ${g.id===k.group_id?'selected':''}>${esc(g.nome)}</option>`).join('')}</select></td>
+    <td><select onchange="atualizarKw('${k.id}',{prioridade:+this.value})">${[1,2,3].map(p=>`<option value="${p}" ${p===k.prioridade?'selected':''}>${pri[p]}</option>`).join('')}</select></td>
+    <td><button class="btn sec sm" onclick="atualizarKw('${k.id}',{ativo:${!k.ativo}})">${k.ativo?'Ativa — pausar':'Pausada — ativar'}</button></td>
+    <td><button class="btn sec sm" onclick="excluirKw('${k.id}')">Excluir</button></td></tr>`).join('')}</table>`:'<p class="muted">Nenhuma palavra.</p>';
+}
+async function recarregarKws(){ const [g,k]=await Promise.all([supa.from('lsi_keyword_groups').select('*').order('nome'),supa.from('lsi_keywords').select('*').order('texto')]); GRUPOS=g.data||[]; KWS=k.data||[]; renderPalavras(); }
+async function salvarKw(){ const t=kTexto.value.trim(); if(!t){toast('Escreva a palavra-chave');return}
+  const {error}=await supa.from('lsi_keywords').insert({company_id:EMP.id,texto:t,group_id:kGrupo.value||null,prioridade:+kPri.value}); if(error){toast(error.code==='23505'?'Essa palavra já existe':'Erro: '+error.message);return}
+  kTexto.value=''; toast('Palavra adicionada ✓'); recarregarKws(); }
+async function atualizarKw(id,campos){ const {error}=await supa.from('lsi_keywords').update(campos).eq('id',id); if(error){toast('Erro: '+error.message);return} recarregarKws(); }
+async function excluirKw(id){ if(!confirm('Excluir esta palavra? As varreduras antigas continuam guardadas.'))return; await supa.from('lsi_keywords').delete().eq('id',id); recarregarKws(); }
+async function salvarGrupo(){ const n=gNome.value.trim(); if(!n)return; const {error}=await supa.from('lsi_keyword_groups').insert({company_id:EMP.id,nome:n}); if(error){toast('Erro: '+error.message);return} gNome.value=''; recarregarKws(); }
+function renomearGrupo(id){ const g=GRUPOS.find(x=>x.id===id); abrirMod(`<h2 style="margin:0 0 10px">Renomear grupo</h2><input id="rgN" value="${esc(g.nome)}"><div style="display:flex;gap:8px;margin-top:12px"><button class="btn" onclick="salvarNomeGrupo('${id}')">Salvar</button><button class="btn sec" onclick="fecharMod()">Cancelar</button></div>`); }
+async function salvarNomeGrupo(id){ const n=rgN.value.trim(); if(!n)return; const {error}=await supa.from('lsi_keyword_groups').update({nome:n}).eq('id',id); if(error){toast('Erro: '+error.message);return} fecharMod(); recarregarKws(); }
+async function excluirGrupo(id){ if(!confirm('Excluir o grupo? As palavras ficam "sem grupo".'))return; await supa.from('lsi_keyword_groups').delete().eq('id',id); recarregarKws(); }
+
+/* ================= CONCORRENTES ================= */
+function renderNegocios(){
+  const q=(bBusca.value||'').toLowerCase();
+  const lista=Object.values(NEGS).filter(n=>!q||(n.nome||'').toLowerCase().includes(q)).sort((a,b)=>(TRACK.has(b.id)-TRACK.has(a.id))||(a.nome||'').localeCompare(b.nome||''));
+  bLista.innerHTML=lista.length?`<table><tr><th>★</th><th>Nome</th><th>Endereço</th><th>Visto por último</th><th></th></tr>${lista.map(n=>`<tr><td><span class="star ${TRACK.has(n.id)?'on':''}" onclick="alternarTrack('${n.id}')">★</span></td>
+    <td><b>${esc(n.nome)}</b>${ehUnidade(n)?' <b style="color:var(--burgundy)">· Bioflora</b>':''}<br><span class="muted">${esc(n.categoria||'')} · place_id ${esc(n.place_id||'(sem)')}</span>${n.merged_into?`<br><span class="muted">juntado com: ${esc(NEGS[n.merged_into]?.nome)}</span>`:''}</td>
+    <td>${esc(n.endereco||'')}</td><td>${n.visto_ultimo?dataBR(n.visto_ultimo):''}</td>
+    <td style="white-space:nowrap">${n.merged_into?`<button class="btn sec sm" onclick="juntar('${n.id}',null)">Separar</button>`:`<button class="btn sec sm" onclick="escolherJuntar('${n.id}')">Juntar com…</button>`}</td></tr>`).join('')}</table>`:'<p class="muted">Nenhum estabelecimento ainda.</p>';
+}
+function escolherJuntar(id){
+  const n=NEGS[id]; const outros=Object.values(NEGS).filter(x=>x.id!==id&&!x.merged_into).sort((a,b)=>(a.nome||'').localeCompare(b.nome||''));
+  abrirMod(`<h2 style="margin:0 0 6px">Juntar perfis duplicados</h2><p class="muted">"${esc(n.nome)}" passa a contar como o perfil escolhido abaixo nos relatórios. Dá para separar depois.</p><select id="jAlvo">${outros.map(o=>`<option value="${o.id}">${esc(o.nome)} — ${esc(o.endereco||'')}</option>`).join('')}</select><div style="display:flex;gap:8px;margin-top:12px"><button class="btn" onclick="juntar('${id}',jAlvo.value)">Juntar</button><button class="btn sec" onclick="fecharMod()">Cancelar</button></div>`);
+}
+async function juntar(id,alvo){ const {error}=await supa.from('lsi_businesses').update({merged_into:alvo}).eq('id',id); if(error){toast('Erro: '+error.message);return} NEGS[id].merged_into=alvo; fecharMod(); renderNegocios(); toast(alvo?'Perfis juntados ✓':'Perfis separados ✓'); }
+
+/* ================= AÇÕES ================= */
+function renderAcoes(){
+  mLoc.innerHTML=LOCS.map(l=>`<option value="${l.id}">${esc(l.nome)}</option>`).join('');
+  if(!mData.value) mData.value=new Date().toISOString().slice(0,10);
+  mLista.innerHTML=ACOES.length?`<table><tr><th>Data</th><th>Unidade</th><th>Ação</th><th></th></tr>${ACOES.map(a=>`<tr><td>${new Date(a.data+'T00:00:00').toLocaleDateString('pt-BR')}</td><td>${esc((LOCS.find(l=>l.id===a.location_id)||{}).nome||'—')}</td><td>${esc(a.descricao)}</td><td><button class="btn sec sm" onclick="excluirAcao('${a.id}')">Excluir</button></td></tr>`).join('')}</table>`:'<p class="muted">Nenhuma ação registrada.</p>';
+}
+async function salvarAcao(){ const d=mDesc.value.trim(); if(!d||!mData.value){toast('Preencha data e descrição');return}
+  const {error}=await supa.from('lsi_marketing_actions').insert({company_id:EMP.id,location_id:mLoc.value||null,data:mData.value,descricao:d}); if(error){toast('Erro: '+error.message);return}
+  mDesc.value=''; const {data}=await supa.from('lsi_marketing_actions').select('*').order('data',{ascending:false}); ACOES=data||[]; renderAcoes(); }
+async function excluirAcao(id){ if(!confirm('Excluir esta ação?'))return; await supa.from('lsi_marketing_actions').delete().eq('id',id); ACOES=ACOES.filter(a=>a.id!==id); renderAcoes(); }
+
+/* ================= UNIDADES E CUSTO ================= */
+async function renderConfig(){
+  uLista.innerHTML=`<table><tr><th>Unidade</th><th>Endereço</th><th>place_id</th></tr>${LOCS.map(l=>`<tr><td><b>${esc(l.nome)}</b></td><td>${esc(l.endereco||'')}</td><td>${l.place_id?'<span style="color:var(--r1);font-weight:700">confirmado</span>':`<span class="muted">a confirmar</span> <button class="btn sec sm" onclick="escolherPlace('${l.id}')">Escolher</button>`}</td></tr>`).join('')}</table>`;
+  sLim.value=SET?.limite_mensal_usd??5;
+  const u=await todos(()=>supa.from('lsi_api_usage').select('custo,criado_em'));
+  const porMes={}, qtd={}; u.forEach(x=>{const k=x.criado_em.slice(0,7);porMes[k]=(porMes[k]||0)+Number(x.custo||0);qtd[k]=(qtd[k]||0)+1});
+  sCons.innerHTML='<table><tr><th>Mês</th><th>Gasto registrado</th><th>Buscas</th></tr>'+Object.keys(porMes).sort().reverse().map(k=>`<tr><td>${k.split('-').reverse().join('/')}</td><td>${usd(porMes[k])}</td><td>${qtd[k]}</td></tr>`).join('')+'</table>';
+}
+function escolherPlace(locId){
+  const cand=Object.values(NEGS).filter(n=>n.place_id&&!ehUnidade(n)).sort((a,b)=>(a.nome||'').localeCompare(b.nome||''));
+  abrirMod(`<h2 style="margin:0 0 6px">Qual estabelecimento é esta unidade?</h2><p class="muted">Lista dos encontrados nas varreduras. Se a unidade ainda não apareceu, rode uma varredura perto dela primeiro.</p><select id="epB">${cand.map(n=>`<option value="${n.id}">${esc(n.nome)} — ${esc(n.endereco||'')}</option>`).join('')}</select><div style="display:flex;gap:8px;margin-top:12px"><button class="btn" onclick="fecharMod();confirmarUnidade(epB.value,'${locId}').then(renderConfig)">Confirmar</button><button class="btn sec" onclick="fecharMod()">Cancelar</button></div>`);
+}
+async function salvarUnidade(){ const n=uNome.value.trim(); if(!n){toast('Dê um nome');return}
+  const {error}=await supa.from('lsi_locations').insert({company_id:EMP.id,nome:n,endereco:uEnd.value.trim()||null}); if(error){toast('Erro: '+error.message);return}
+  uNome.value='';uEnd.value=''; const {data}=await supa.from('lsi_locations').select('*').order('criado_em'); LOCS=data||[]; renderConfig(); }
+async function salvarLimite(){ const v=+sLim.value; if(!(v>=0)){toast('Valor inválido');return}
+  const {error}=await supa.from('lsi_settings').update({limite_mensal_usd:v}).eq('company_id',EMP.id); if(error){toast('Erro: '+error.message);return}
+  SET.limite_mensal_usd=v; atualizarConsumo(); toast('Limite salvo ✓'); }
+
+/* ================= COMPARAR ================= */
+function opcoesNeg(vazio){
+  const prim=[...new Set([...Object.values(NEGS).filter(ehUnidade).map(n=>n.id),...TRACK])].map(id=>NEGS[id]).filter(Boolean);
+  const resto=Object.values(NEGS).filter(n=>!prim.includes(n)&&!n.merged_into).sort((a,b)=>(a.nome||'').localeCompare(b.nome||''));
+  return (vazio?'<option value="">—</option>':'')+prim.concat(resto).map(n=>`<option value="${n.id}">${esc(n.nome)}${ehUnidade(n)?' · Bioflora':TRACK.has(n.id)?' ★':''}</option>`).join('');
+}
+function prepararComparar(){
+  const ops=SCANS.filter(s=>s.status==='concluida'||s.status==='parcial').sort((a,b)=>b.criado_em.localeCompare(a.criado_em)).map(x=>`<option value="${x.id}">${rotuloScan(x)}</option>`).join('');
+  cA.innerHTML=ops; cB.innerHTML=ops; if(cB.options.length>1){cB.selectedIndex=0;cA.selectedIndex=1}
+  [cNeg,rNeg,lNeg].forEach(s=>s.innerHTML=opcoesNeg()); rNeg2.innerHTML=opcoesNeg(true);
+  lArea.innerHTML=AREAS.map(a=>`<option value="${a.id}">${esc(a.nome)}</option>`).join('')||'<option value="">Sem áreas</option>';
+  lKw.innerHTML=[...new Set(SCANS.map(s=>s.config.keyword))].map(t=>`<option>${esc(t)}</option>`).join('');
+  if(!pDe.value){const d=new Date();pAte.value=d.toISOString().slice(0,10);d.setDate(d.getDate()-30);pDe.value=d.toISOString().slice(0,10)}
+}
+const linhaMet=(t,m)=>`<tr><td>${t}</td><td>${m.E}/${m.V}</td><td>${fmt(m.arp)}</td><td>${fmt(m.atrp)}</td><td>${fmt(m.solv,0)}%</td><td>${fmt(m.p1,0)}%</td></tr>`;
+async function compararDuas(){
+  const A=SCANS.find(s=>s.id===cA.value), B=SCANS.find(s=>s.id===cB.value), bid=cNeg.value; if(!A||!B||!bid) return;
+  const d=await carregaPontos([A.id,B.id]); const res=d.res;
+  const pA=d.pts.filter(p=>p.scan_id===A.id), pB=d.pts.filter(p=>p.scan_id===B.id);
+  const mA=metricas(bid,pA,res,A.config.profundidade), mB=metricas(bid,pB,res,B.config.profundidade);
+  const mesma=A.config_hash===B.config_hash&&A.config.keyword===B.config.keyword;
+  let h=`${mesma?'':'<div class="aviso">As duas varreduras têm configurações diferentes (centro, grade, zoom, profundidade, dispositivo ou palavra). Por isso comparo só as métricas gerais, não ponto a ponto.</div>'}
+    <table><tr><th></th><th>Achado</th><th>ARP</th><th>ATRP</th><th>SoLV</th><th>1º</th></tr>${linhaMet('A · '+dataBR(A.criado_em),mA)}${linhaMet('B · '+dataBR(B.criado_em),mB)}</table>`;
+  mapaComp.classList.toggle('hide',!mesma);
+  if(mesma){
+    if(!mapaC){mapaC=L.map('mapaComp');tiles(mapaC);camadaC=L.layerGroup().addTo(mapaC)}
+    setTimeout(()=>mapaC.invalidateSize(),50); camadaC.clearLayers(); let ganhou=0,perdeu=0;
+    const pos=(pt,prof)=>{ if(!pt||pt.status!=='ok') return null; const r=res.find(x=>x.point_id===pt.id&&x.business_id===bid); return r?r.posicao:prof+1; };
+    const txtPos=(v,prof)=>v==null?'falha':v>prof?'não encontrado':v+'º';
+    pA.forEach(a=>{ const b=pB.find(x=>x.i===a.i&&x.j===a.j); const x=pos(a,A.config.profundidade), y=pos(b,B.config.profundidade);
+      let cor='var(--nf)',txt='—'; if(x!=null&&y!=null){const dlt=x-y; txt=dlt>0?'▲'+dlt:dlt<0?'▼'+(-dlt):'='; cor=dlt>0?'var(--up)':dlt<0?'var(--down)':'var(--nf)'; if(dlt>0)ganhou++; if(dlt<0)perdeu++;}
+      L.marker([a.lat,a.lng],{icon:L.divIcon({className:'',html:`<div class="pin" style="background:${cor};width:36px;border-radius:14px">${txt}</div>`,iconSize:[36,30]})}).bindTooltip(`A: ${txtPos(x,A.config.profundidade)} → B: ${txtPos(y,B.config.profundidade)}`).addTo(camadaC); });
+    setTimeout(()=>mapaC.fitBounds(L.latLngBounds(pA.map(p=>[p.lat,p.lng])).pad(0.3)),80);
+    h+=`<p class="muted">No mapa: ▲ ganhou posições de A para B, ▼ perdeu, = igual. <b>${ganhou}</b> pontos melhoraram e <b>${perdeu}</b> pioraram.</p>`;
+  }
+  cRes.innerHTML=h;
+}
+async function resumoPeriodo(){
+  const de=pDe.value, ate=pAte.value, por=pGrupo.value, b1=rNeg.value, b2=rNeg2.value; if(!de||!ate||!b1) return;
+  const ini=new Date(de+'T00:00:00'), fim=new Date(ate+'T23:59:59');
+  const noPer=SCANS.filter(s=>(s.status==='concluida'||s.status==='parcial')&&new Date(s.criado_em)>=ini&&new Date(s.criado_em)<=fim);
+  const ultima={}; noPer.forEach(s=>{const k=(s.area_id||'avulsa')+'|'+s.config.keyword; if(!ultima[k]||ultima[k].criado_em<s.criado_em) ultima[k]=s;});
+  const escolhidas=Object.values(ultima); if(!escolhidas.length){pRes.innerHTML='<p class="muted">Nenhuma varredura concluída no período.</p>';return}
+  pRes.innerHTML='<p class="muted">Calculando…</p>';
+  const d=await carregaPontos(escolhidas.map(s=>s.id)); const res=d.res;
+  const tipos={bairro:'Bairro',cidade:'Cidade',regiao:'Região'};
+  const chaveG=s=>{ const a=AREAS.find(x=>x.id===s.area_id); const kw=KWS.find(k=>k.texto===s.config.keyword);
+    return por==='area'?(a?.nome||'Sem área'):por==='tipo'?(tipos[a?.tipo]||'Sem área'):por==='grupo'?((GRUPOS.find(g=>g.id===kw?.group_id)||{}).nome||'Sem grupo'):s.config.keyword; };
+  const grupos={}; escolhidas.forEach(s=>{const k=chaveG(s);(grupos[k]=grupos[k]||[]).push(s)});
+  const media=(arr,f)=>{const v=arr.map(f).filter(x=>x!=null&&isFinite(x));return v.length?v.reduce((a,b)=>a+b,0)/v.length:null};
+  const calc=(bid,ss)=>{ const ms=ss.map(s=>metricas(bid,d.pts.filter(p=>p.scan_id===s.id),res,s.config.profundidade)); return {arp:media(ms,m=>m.arp),atrp:media(ms,m=>m.atrp),solv:media(ms,m=>m.solv),achado:media(ms,m=>m.V?m.E/m.V*100:null),n:ss.length}; };
+  const n1=NEGS[b1]?.nome, n2=b2?NEGS[b2]?.nome:null;
+  pRes.innerHTML=`<p class="muted" style="margin:0 0 6px">${escolhidas.length} varreduras (a mais recente de cada área × palavra no período). Médias simples entre varreduras.</p><table><tr><th>${{area:'Área',tipo:'Tipo',grupo:'Grupo',kw:'Palavra'}[por]}</th><th>Varreduras</th><th>${esc(n1)}: SoLV</th><th>ARP</th><th>ATRP</th><th>% achado</th>${n2?`<th>${esc(n2)}: SoLV</th><th>ARP</th><th>ATRP</th>`:''}</tr>${
+    Object.keys(grupos).sort().map(g=>{const a=calc(b1,grupos[g]),b=b2?calc(b2,grupos[g]):null;return `<tr><td><b>${esc(g)}</b></td><td>${a.n}</td><td>${fmt(a.solv,0)}%</td><td>${fmt(a.arp)}</td><td>${fmt(a.atrp)}</td><td>${fmt(a.achado,0)}%</td>${b?`<td>${fmt(b.solv,0)}%</td><td>${fmt(b.arp)}</td><td>${fmt(b.atrp)}</td>`:''}</tr>`}).join('')}</table>
+    <p class="muted">Em áreas grandes (região), é normal a Bioflora não aparecer em boa parte dos pontos — veja o "% achado" e, no Painel, o modo Dominância para saber quem lidera cada cidade.</p>`;
+}
+async function linhaTempo(){
+  const ss=SCANS.filter(s=>s.area_id===lArea.value&&s.config.keyword===lKw.value&&(s.status==='concluida'||s.status==='parcial')).sort((a,b)=>a.criado_em.localeCompare(b.criado_em));
+  if(!ss.length){lRes.innerHTML='<p class="muted">Nenhuma varredura concluída para essa área e palavra.</p>';return}
+  const d=await carregaPontos(ss.map(s=>s.id)); const res=d.res;
+  const pts=ss.map(s=>({s,m:metricas(lNeg.value,d.pts.filter(p=>p.scan_id===s.id),res,s.config.profundidade)}));
+  const W=900,H=240,pad=40, t0=new Date(ss[0].criado_em).getTime(), t1=Math.max(new Date(ss[ss.length-1].criado_em).getTime(),t0+864e5);
+  const X=t=>pad+(t-t0)/(t1-t0)*(W-2*pad), Y=v=>H-pad-(v/100)*(H-2*pad);
+  const area=AREAS.find(a=>a.id===lArea.value);
+  const acoes=ACOES.filter(a=>{const t=new Date(a.data+'T12:00:00').getTime();return t>=t0-864e5&&t<=t1+864e5});
+  const mudou=new Set(ss.map(s=>s.config_hash)).size>1;
+  lRes.innerHTML=`${mudou?'<div class="aviso">A configuração da área mudou no meio do período (grade, zoom, profundidade ou dispositivo). Varreduras de configurações diferentes não são estritamente comparáveis.</div>':''}
+  <svg viewBox="0 0 ${W} ${H}" style="width:100%;background:#fff;border:1px solid var(--line);border-radius:10px">
+    ${[0,25,50,75,100].map(v=>`<line x1="${pad}" x2="${W-pad}" y1="${Y(v)}" y2="${Y(v)}" stroke="#eee"/><text x="${pad-6}" y="${Y(v)+4}" font-size="10" text-anchor="end" fill="#6E6266">${v}%</text>`).join('')}
+    ${acoes.map(a=>{const x=X(new Date(a.data+'T12:00:00').getTime());return `<line x1="${x}" x2="${x}" y1="${pad-10}" y2="${H-pad}" stroke="#E0A100" stroke-dasharray="4 3"/><text x="${x+3}" y="${pad-12}" font-size="10" fill="#8a6500">▲ ${esc(a.descricao.slice(0,28))}</text>`}).join('')}
+    <polyline fill="none" stroke="#8B1A3A" stroke-width="2.5" points="${pts.map(p=>`${X(new Date(p.s.criado_em).getTime())},${Y(p.m.solv||0)}`).join(' ')}"/>
+    ${pts.map(p=>`<circle cx="${X(new Date(p.s.criado_em).getTime())}" cy="${Y(p.m.solv||0)}" r="4" fill="#8B1A3A"><title>${dataBR(p.s.criado_em)} · SoLV ${fmt(p.m.solv,0)}% · ARP ${fmt(p.m.arp)}</title></circle>`).join('')}
+    <text x="${pad}" y="${H-12}" font-size="10" fill="#6E6266">${dataBR(ss[0].criado_em)}</text><text x="${W-pad}" y="${H-12}" font-size="10" text-anchor="end" fill="#6E6266">${dataBR(ss[ss.length-1].criado_em)}</text>
+  </svg>
+  <p class="muted">Linha: SoLV (% de pontos no top 3) de ${esc(NEGS[lNeg.value]?.nome)} em "${esc(lKw.value)}" — ${esc(area?.nome)}. Marcas amarelas: ações de marketing. <b>Coincidência no tempo não prova causa</b>: o ranking também muda por concorrentes, avaliações e variação normal do Google.</p>
+  <table><tr><th>Data</th><th>Achado</th><th>ARP</th><th>ATRP</th><th>SoLV</th><th>1º</th></tr>${pts.map(p=>linhaMet(dataBR(p.s.criado_em),p.m)).join('')}</table>`;
 }
 init();
 </script>
